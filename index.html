@@ -49,6 +49,7 @@ html,body{height:100%;background:#0b1220;color:#fff;font-family:Arial,Helvetica,
 #notes{font-size:16px;color:#e8f1ff;padding:4px 2px}
 #notes .hd{font-weight:bold;color:#ffd43b}
 #notes li{margin-left:18px}
+#saver{position:fixed;left:0;top:0;width:100%;height:100%;background:#000;z-index:30;display:none}#saver img{width:100%;height:100%;object-fit:contain}#saverclock{position:absolute;left:24px;bottom:18px;font-size:56px;font-weight:bold;color:#fff;text-shadow:0 2px 12px #000}
 #dim{position:fixed;left:0;top:0;width:100%;height:100%;background:#000;opacity:0;pointer-events:none;z-index:15}
 #stale{text-align:center;color:#ffb020;font-size:13px;height:16px}
 #fx{position:fixed;left:0;top:0;width:100%;height:100%;pointer-events:none;z-index:5}
@@ -65,9 +66,20 @@ html,body{height:100%;background:#0b1220;color:#fff;font-family:Arial,Helvetica,
  #theme{font-size:25px}
  .icons{font-size:20px}
 }
+
+@media (orientation:landscape){
+ #clock{font-size:46px}#date{font-size:19px}#wxtemp{font-size:38px}#wxdesc{font-size:15px}
+ #fc{font-size:13px}#wx{margin-top:6px}#top{padding:4px 2px}
+ #radio{font-size:14px;padding:2px}#radio button{padding:6px 10px;font-size:16px}
+ #extra{font-size:18px;line-height:1.3}#extra .big{font-size:20px}
+ #notes{font-size:18px}
+ #theme{font-size:20px}#themescene svg{height:42px;width:auto}
+ #month{font-size:24px}.nav{height:38px}
+ #side{overflow:hidden}
+}
 @media (orientation:portrait){#side,#main{display:contents}}
 </style></head><body>
-<canvas id="fx"></canvas><div id="dim"></div><div id="dayview"></div><div id="orb"></div>
+<canvas id="fx"></canvas><div id="dim"></div><div id="saver"><img id="saverimg"><div id="saverclock"></div></div><div id="dayview"></div><div id="orb"></div>
 <div id="app">
  <div id="side">
   <div id="top">
@@ -327,7 +339,7 @@ function renderExtra(now){
   '<div>Tomorrow: '+esc(listFor(by,tomK))+'</div>'+
   (cds.length?'<div><b>'+cds.slice(0,2).join(' &middot; ')+'</b></div>':'')+
   (sunInfo?'<div>'+sunInfo+'</div>':'');
- var dim=(now.h>=22||now.h<6)?0.45:0;
+ var dim=(now.h>=22||now.h<6)?0.22:0;
  document.getElementById('dim').style.opacity=dim;
 }
 function renderNotes(){
@@ -505,6 +517,20 @@ function tick(){
  setTimeout(tick,50);
 }
 tick();
+
+
+/* ---- photo screensaver (add filenames in PHOTOS, uploaded next to index.html) ---- */
+var PHOTOS=[],saverIdx=0,saverTimer=null,idleSaver=null;
+function showSaver(){if(!PHOTOS.length)return;var s=document.getElementById('saver');s.style.display='block';
+ document.getElementById('saverimg').src=PHOTOS[saverIdx%PHOTOS.length];saverIdx++;
+ var n=chicagoNow(),h=n.h%12;if(h===0)h=12;
+ document.getElementById('saverclock').innerHTML=h+':'+pad(n.min)+' '+(n.h>=12?'PM':'AM');
+ clearTimeout(saverTimer);saverTimer=setTimeout(showSaver,15000);}
+function hideSaver(){document.getElementById('saver').style.display='none';clearTimeout(saverTimer);armSaver();}
+function armSaver(){clearTimeout(idleSaver);idleSaver=setTimeout(showSaver,180000);}
+document.addEventListener('touchstart',function(){if(document.getElementById('saver').style.display==='block')hideSaver();else armSaver();},true);
+document.addEventListener('click',function(){armSaver();},true);
+armSaver();
 
 /* ---- boot ---- */
 useFallback();stale=false;render();renderNotes(); /* seed shows instantly, no stale flag until fetch fails */
