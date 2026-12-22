@@ -41,6 +41,15 @@ html,body{height:100%;background:#0b1220;color:#fff;font-family:Arial,Helvetica,
 #theme{text-align:center;font-size:23px;font-weight:bold;padding:2px 0;line-height:1.1}
 #themescene{line-height:0;width:100%;max-width:100%;overflow:hidden}#themescene svg{display:block;margin:0 auto;max-width:100%}
 #themestrip{display:none}
+
+#extra{font-size:16px;color:#e8f1ff;line-height:1.35;padding:6px 2px}
+#extra b{color:#ffd43b}
+#extra .big{font-size:19px;font-weight:bold;color:#fff}
+#putout{background:#c2255c;color:#fff;font-weight:bold;font-size:19px;text-align:center;border-radius:10px;padding:8px;margin:4px 0;display:none}
+#notes{font-size:16px;color:#e8f1ff;padding:4px 2px}
+#notes .hd{font-weight:bold;color:#ffd43b}
+#notes li{margin-left:18px}
+#dim{position:fixed;left:0;top:0;width:100%;height:100%;background:#000;opacity:0;pointer-events:none;z-index:15}
 #stale{text-align:center;color:#ffb020;font-size:13px;height:16px}
 #fx{position:fixed;left:0;top:0;width:100%;height:100%;pointer-events:none;z-index:5}
 #orb{position:fixed;top:6px;right:46%;font-size:54px;pointer-events:none;z-index:4;display:none;text-shadow:0 0 26px #ffd43b}
@@ -58,7 +67,7 @@ html,body{height:100%;background:#0b1220;color:#fff;font-family:Arial,Helvetica,
 }
 @media (orientation:portrait){#side,#main{display:contents}}
 </style></head><body>
-<canvas id="fx"></canvas><div id="dayview"></div><div id="orb"></div>
+<canvas id="fx"></canvas><div id="dim"></div><div id="dayview"></div><div id="orb"></div>
 <div id="app">
  <div id="side">
   <div id="top">
@@ -66,7 +75,7 @@ html,body{height:100%;background:#0b1220;color:#fff;font-family:Arial,Helvetica,
    <div id="wx"><div id="wxtemp">--&deg;</div><div id="wxdesc">Lakefield, MN</div><div id="fc"></div></div>
   </div>
   <audio id="radioaudio" preload="none"></audio><div id="radio"><button id="playbtn">&#9654; Radio</button><span id="station">Tap play for music</span><button id="nextst">Next &#8250;</button></div>
-<div id="theme"></div><div id="monthbar"><button class="nav" id="prev">&#8249;</button><div id="month"></div><button class="nav" id="next">&#8250;</button></div>
+<div id="putout"></div><div id="extra"></div><div id="notes"></div><div id="theme"></div><div id="monthbar"><button class="nav" id="prev">&#8249;</button><div id="month"></div><button class="nav" id="next">&#8250;</button></div>
  </div>
  <div id="main"><div id="gridwrap">
   <div id="dow"><div>SUN</div><div>MON</div><div>TUE</div><div>WED</div><div>THU</div><div>FRI</div><div>SAT</div></div>
@@ -293,6 +302,50 @@ radioEl().onplaying=function(){document.getElementById('station').innerHTML='Pla
 radioEl().onerror=function(){if(radioOn)document.getElementById('station').innerHTML='Station error. Tap Next to try another.';};
 radioEl().onstalled=function(){if(radioOn)document.getElementById('station').innerHTML='Buffering: '+STATIONS[stIdx].n+'...';};
 
+
+/* ---- extras: countdowns, today/tomorrow, put-out banner, notes, night dim ---- */
+var sunInfo='';
+function daysUntil(now,m,d){var t=Date.UTC(now.y,now.m,now.d);var x=Date.UTC(now.y,m,d);if(x<t)x=Date.UTC(now.y+1,m,d);return Math.round((x-t)/86400000);}
+function listFor(by,k){var l=by[k]||[],s=[];for(var i=0;i<l.length;i++)s.push((l[i].time?l[i].time+' ':'')+l[i].title);return s.length?s.join(', '):'Nothing';}
+function renderExtra(now){
+ var t0=Date.UTC(now.y,now.m,now.d);
+ var by=expand(events,t0-86400000,t0+3*86400000);
+ var tm=new Date(t0+86400000);
+ var todayK=key(now.y,now.m,now.d),tomK=key(tm.getUTCFullYear(),tm.getUTCMonth(),tm.getUTCDate());
+ var put=[];
+ var tl=by[todayK]||[];
+ for(var i=0;i<tl.length;i++){if(/garbage/i.test(tl[i].title))put.push('garbage');if(/recycling/i.test(tl[i].title))put.push('recycling');}
+ var po=document.getElementById('putout');
+ if(put.length&&now.h>=15){po.style.display='block';po.innerHTML='Put the '+put.join(' + ')+' out tonight!';}
+ else po.style.display='none';
+ var cd=[['Christmas',11,25],['your anniversary',11,28],["Jessica's birthday",11,8],['New Year',0,1],['Independence Day',6,4],['Halloween',9,31]];
+ var cds=[];
+ for(var c=0;c<cd.length;c++){var n=daysUntil(now,cd[c][1],cd[c][2]);if(n>0&&n<=60)cds.push(n+(n===1?' day':' days')+' to '+cd[c][0]);}
+ cds.sort(function(a,b){return parseInt(a)-parseInt(b);});
+ document.getElementById('extra').innerHTML=
+  '<div class="big">Today: '+esc(listFor(by,todayK))+'</div>'+
+  '<div>Tomorrow: '+esc(listFor(by,tomK))+'</div>'+
+  (cds.length?'<div><b>'+cds.slice(0,2).join(' &middot; ')+'</b></div>':'')+
+  (sunInfo?'<div>'+sunInfo+'</div>':'');
+ var dim=(now.h>=22||now.h<6)?0.45:0;
+ document.getElementById('dim').style.opacity=dim;
+}
+function renderNotes(){
+ var items=[];try{items=JSON.parse(localStorage.getItem('brouwerNotes')||'[]');}catch(e){}
+ var h='<div class="hd">Shopping / notes (tap to edit)</div>';
+ if(items.length){h+='<ul>';for(var i=0;i<items.length;i++)h+='<li>'+esc(items[i])+'</li>';h+='</ul>';}
+ else h+='<div>Nothing yet — tap to add.</div>';
+ document.getElementById('notes').innerHTML=h;
+}
+document.getElementById('notes').onclick=function(){
+ var cur='';try{cur=(JSON.parse(localStorage.getItem('brouwerNotes')||'[]')).join(', ');}catch(e){}
+ var v=prompt('Shopping list / notes (separate items with commas):',cur);
+ if(v===null)return;
+ var items=v.split(',').map(function(s){return s.replace(/^\s+|\s+$/g,'');}).filter(function(s){return s;});
+ try{localStorage.setItem('brouwerNotes',JSON.stringify(items));}catch(e){}
+ renderNotes();
+};
+
 /* ---- render ---- */
 var MONTHS=['January','February','March','April','May','June','July','August','September','October','November','December'];
 var DAYS=['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
@@ -318,7 +371,7 @@ function render(){
   html+='<div data-k="'+k+'" class="cell'+(m!==viewM?' out':'')+(k===todayK?' today':'')+'"><div class="dnum">'+d+'</div>'+evHtml+(ic?'<div class="icons">'+ic+'</div>':'')+'</div>';
  }
  document.getElementById('grid').innerHTML=html;
- applyTheme(viewM);
+ applyTheme(viewM);renderExtra(now);
  document.getElementById('stale').innerHTML=stale?'Showing the last saved copy of the calendar.':'';
 }
 var lastByDay={},dayTimer=null;
@@ -407,7 +460,7 @@ function wxText(c){
 }
 function loadWeather(){
  var url='https://api.open-meteo.com/v1/forecast?latitude=43.67746&longitude=-95.17166'+
-  '&current=temperature_2m,weather_code,is_day&daily=temperature_2m_max,temperature_2m_min,weather_code'+
+  '&current=temperature_2m,weather_code,is_day,wind_speed_10m&daily=temperature_2m_max,temperature_2m_min,weather_code,sunrise,sunset&wind_speed_unit=mph'+
   '&temperature_unit=fahrenheit&timezone=America%2FChicago&forecast_days=4';
  xhr(url,function(t){
   if(!t)return;var j;try{j=JSON.parse(t);}catch(e){return;}
@@ -417,7 +470,7 @@ function loadWeather(){
   var names=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'],fc='';
   for(var i=1;i<4;i++){var p=d.time[i].split('-');var dow=new Date(Date.UTC(+p[0],+p[1]-1,+p[2])).getUTCDay();
    fc+='<div>'+names[dow]+'<br><b>'+wxIcon(d.weather_code[i],1)+'</b><br>'+Math.round(d.temperature_2m_max[i])+'&deg;/'+Math.round(d.temperature_2m_min[i])+'&deg;</div>';}
-  document.getElementById('fc').innerHTML=fc;
+  document.getElementById('fc').innerHTML=fc;var sr=d.sunrise[0].split('T')[1],ss=d.sunset[0].split('T')[1];function hm(x){var q=x.split(':');var hh=+q[0]%12;if(hh===0)hh=12;return hh+':'+q[1];}sunInfo='\u2600\uFE0F '+hm(sr)+'a \u00b7 \uD83C\uDF07 '+hm(ss)+'p \u00b7 Wind '+Math.round(c.wind_speed_10m)+' mph';render();
   var code=c.weather_code;
   if(code>=51&&code<=67||code>=80&&code<=82||code>=95)wxMode='rain';
   else if(code>=71&&code<=77||code===85||code===86)wxMode='snow';
@@ -454,7 +507,7 @@ function tick(){
 tick();
 
 /* ---- boot ---- */
-useFallback();stale=false;render(); /* seed shows instantly, no stale flag until fetch fails */
+useFallback();stale=false;render();renderNotes(); /* seed shows instantly, no stale flag until fetch fails */
 syncTime();loadCalendar();loadWeather();
 setInterval(syncTime,15*60*1000);
 setInterval(function(){var n=chicagoNow();if(viewY===null||idleTimer===null){}render();},20000);
