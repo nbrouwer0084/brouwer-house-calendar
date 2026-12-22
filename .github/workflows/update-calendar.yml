@@ -1,0 +1,21 @@
+name: Update calendar
+on:
+  schedule:
+    - cron: '*/15 * * * *'
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Fetch calendar
+        run: curl -sf "https://calendar.google.com/calendar/ical/9228242714ba2760b3c6603911dc6eb4d09df93fd50a319807c1bd7d21299866%40group.calendar.google.com/public/basic.ics" -o calendar.ics
+      - name: Commit if changed
+        run: |
+          git config user.name "calendar-bot"
+          git config user.email "calendar-bot@users.noreply.github.com"
+          git add calendar.ics
+          git diff --cached --quiet || git commit -m "Update calendar"
+          git push
