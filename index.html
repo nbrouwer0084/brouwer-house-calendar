@@ -52,6 +52,12 @@ html,body{height:100%;background:#0b1220;color:#fff;font-family:Arial,Helvetica,
 #radio{display:flex;align-items:center;gap:8px;justify-content:center;padding:5px 2px 2px;font-size:15px}
 #radio button{background:#1c2a44;color:#fff;border:none;border-radius:10px;padding:9px 15px;font-size:17px}
 #station{color:#cfe3ff;text-align:center}
+#ticker{display:none;position:fixed;left:0;right:0;bottom:0;height:38px;background:rgba(10,18,36,.95);border-top:2px solid #ffb020;overflow:hidden;z-index:18}
+body.radio-on #ticker{display:block}
+body.radio-on #app{height:calc(100% - 38px)}
+#tickertext{position:absolute;left:0;top:0;white-space:nowrap;font-size:22px;line-height:38px;color:#fff;animation-name:tickmove;animation-timing-function:linear;animation-iteration-count:infinite}
+#tickertext b{color:#ffd43b}
+@keyframes tickmove{from{transform:translateX(100vw)}to{transform:translateX(-110%)}}
 #dayview{position:fixed;left:4%;right:4%;top:8%;bottom:8%;background:#f4f7fb;color:#16233a;border-radius:18px;z-index:20;padding:22px 26px;display:none;box-shadow:0 10px 60px rgba(0,0,0,.6);overflow:auto}
 #dayview h1{font-size:40px;margin-bottom:14px}
 #dayview .row{font-size:30px;padding:10px 0;border-bottom:1px solid #d5deeb}
@@ -93,7 +99,8 @@ html,body{height:100%;background:#0b1220;color:#fff;font-family:Arial,Helvetica,
   <audio id="radioaudio" preload="none"></audio><div id="radio"><button id="playbtn">&#9654; Radio</button><span id="station">Tap play for music</span><button id="nextst">Next &#8250;</button></div>
  </div>
 </div>
-<!-- bigscene-v19: grid left, big monthly picture right, temp+clock in the sky -->
+<div id="ticker"><div id="tickertext"></div></div>
+<!-- bigscene-v20-songticker: grid left, big monthly picture right, temp+clock in the sky -->
 <script>
 var ICS_URL='https://calendar.google.com/calendar/ical/9228242714ba2760b3c6603911dc6eb4d09df93fd50a319807c1bd7d21299866%40group.calendar.google.com/public/basic.ics';
 var SEED="BEGIN:VCALENDAR\nPRODID:-//Google Inc//Google Calendar 70.9054//EN\nVERSION:2.0\nCALSCALE:GREGORIAN\nMETHOD:PUBLISH\nX-WR-CALNAME:BrouwerHouse\nX-WR-TIMEZONE:America/Chicago\nX-WR-CALDESC:Everything Jessica programs us to do :)\nBEGIN:VEVENT\nDTSTART;VALUE=DATE:20261224\nDTEND;VALUE=DATE:20261225\nDTSTAMP:20261222T024459Z\nUID:20l9dc3uu1voiq7gfvvlg2uhtk@google.com\nCREATED:20261222T021503Z\nLAST-MODIFIED:20261222T021503Z\nSEQUENCE:0\nSTATUS:CONFIRMED\nSUMMARY:Grandpa's\nTRANSP:OPAQUE\nEND:VEVENT\nBEGIN:VEVENT\nDTSTART;VALUE=DATE:20270113\nDTEND;VALUE=DATE:20270114\nRRULE:FREQ=WEEKLY;INTERVAL=2;BYDAY=WE\nDTSTAMP:20261222T024459Z\nUID:8o2g6kf18i274u6c2qvojhe9l8@google.com\nCREATED:20261222T022011Z\nDESCRIPTION:Put recycling out Wednesday night for Thursday pickup\\, every o\n ther week.\nLAST-MODIFIED:20261222T022012Z\nSEQUENCE:0\nSTATUS:CONFIRMED\nSUMMARY:Recycling\nTRANSP:OPAQUE\nEND:VEVENT\nBEGIN:VEVENT\nDTSTART;VALUE=DATE:20261224\nDTEND;VALUE=DATE:20261225\nDTSTAMP:20261222T024459Z\nUID:adon73ap2luum0u26128s37eeo@google.com\nCREATED:20261222T021501Z\nLAST-MODIFIED:20261222T022108Z\nSEQUENCE:1\nSTATUS:CONFIRMED\nSUMMARY:Garbage\nTRANSP:OPAQUE\nEND:VEVENT\nBEGIN:VEVENT\nDTSTART;VALUE=DATE:20270107\nDTEND;VALUE=DATE:20270108\nRRULE:FREQ=WEEKLY;BYDAY=TH\nDTSTAMP:20261222T024459Z\nUID:himt6vs3ct4aadgotiq20qq3v8@google.com\nCREATED:20261222T022008Z\nDESCRIPTION:Jessica's grandpa's every Thursday unless he says otherwise.\nLAST-MODIFIED:20261222T022009Z\nSEQUENCE:0\nSTATUS:CONFIRMED\nSUMMARY:Grandpa's\nTRANSP:OPAQUE\nEND:VEVENT\nBEGIN:VEVENT\nDTSTART:20261222T200000Z\nDTEND:20261222T210000Z\nDTSTAMP:20261222T024459Z\nUID:ps44qijcqa4qd7enskvtijvsqg@google.com\nCREATED:20261222T021500Z\nLAST-MODIFIED:20261222T021500Z\nSEQUENCE:0\nSTATUS:CONFIRMED\nSUMMARY:Mary\nTRANSP:OPAQUE\nEND:VEVENT\nBEGIN:VEVENT\nDTSTART;VALUE=DATE:20261225\nDTEND;VALUE=DATE:20261226\nDTSTAMP:20261222T024459Z\nUID:evs74hep0ns5b67576kjfs61vk@google.com\nCREATED:20261222T021503Z\nLAST-MODIFIED:20261222T021504Z\nSEQUENCE:0\nSTATUS:CONFIRMED\nSUMMARY:Merry Christmas\nTRANSP:OPAQUE\nEND:VEVENT\nBEGIN:VEVENT\nDTSTART:20261215T183000Z\nDTEND:20261216T023000Z\nDTSTAMP:20261222T024459Z\nUID:07g6ig90bo4g8sdp8umuksmpjs@google.com\nCREATED:20261222T021450Z\nLAST-MODIFIED:20261222T021450Z\nSEQUENCE:0\nSTATUS:CONFIRMED\nSUMMARY:Jessica work\nTRANSP:OPAQUE\nEND:VEVENT\nBEGIN:VEVENT\nDTSTART;VALUE=DATE:20261228\nDTEND;VALUE=DATE:20261229\nDTSTAMP:20261222T024459Z\nUID:1d5ivi7ftiubfuc4k68qhnt2q0@google.com\nCREATED:20261222T021508Z\nLAST-MODIFIED:20261222T021508Z\nSEQUENCE:0\nSTATUS:CONFIRMED\nSUMMARY:OFF\nTRANSP:OPAQUE\nEND:VEVENT\nBEGIN:VEVENT\nDTSTART:20261214T183000Z\nDTEND:20261215T023000Z\nDTSTAMP:20261222T024459Z\nUID:eujpee8agrr22813l36qjvadu0@google.com\nCREATED:20261222T021449Z\nLAST-MODIFIED:20261222T021449Z\nSEQUENCE:0\nSTATUS:CONFIRMED\nSUMMARY:Jessica work\nTRANSP:OPAQUE\nEND:VEVENT\nBEGIN:VEVENT\nDTSTART;VALUE=DATE:20261227\nDTEND;VALUE=DATE:20261228\nDTSTAMP:20261222T024459Z\nUID:grvgtbjmt627vqumf405opq63c@google.com\nCREATED:20261222T021507Z\nLAST-MODIFIED:20261222T021507Z\nSEQUENCE:0\nSTATUS:CONFIRMED\nSUMMARY:Best Buy +\nTRANSP:OPAQUE\nEND:VEVENT\nBEGIN:VEVENT\nDTSTART;VALUE=DATE:20261226\nDTEND;VALUE=DATE:20261227\nDTSTAMP:20261222T024459Z\nUID:j0fkuc1l1srgro8alfr8epdg0g@google.com\nCREATED:20261222T021506Z\nLAST-MODIFIED:20261222T021506Z\nSEQUENCE:0\nSTATUS:CONFIRMED\nSUMMARY:Christmas @ Mom & Dad's\nTRANSP:OPAQUE\nEND:VEVENT\nBEGIN:VEVENT\nDTSTART:20261210T010000Z\nDTEND:20261210T020000Z\nDTSTAMP:20261222T024459Z\nUID:jflejs5i1poihcme2pilqc5sbg@google.com\nCREATED:20261222T021445Z\nLAST-MODIFIED:20261222T021445Z\nSEQUENCE:0\nSTATUS:CONFIRMED\nSUMMARY:Church\nTRANSP:OPAQUE\nEND:VEVENT\nBEGIN:VEVENT\nDTSTART;VALUE=DATE:20261210\nDTEND;VALUE=DATE:20261211\nDTSTAMP:20261222T024459Z\nUID:15r014tphi8utsvkmd3ikviqpc@google.com\nCREATED:20261222T021447Z\nLAST-MODIFIED:20261222T021447Z\nSEQUENCE:0\nSTATUS:CONFIRMED\nSUMMARY:Grandpa's\nTRANSP:OPAQUE\nEND:VEVENT\nBEGIN:VEVENT\nDTSTART:20261203T010000Z\nDTEND:20261203T020000Z\nDTSTAMP:20261222T024459Z\nUID:sad7uc3bjtt3n16ilrd88ifm00@google.com\nCREATED:20261222T021436Z\nLAST-MODIFIED:20261222T021436Z\nSEQUENCE:0\nSTATUS:CONFIRMED\nSUMMARY:Church\nTRANSP:OPAQUE\nEND:VEVENT\nBEGIN:VEVENT\nDTSTART;VALUE=DATE:20261218\nDTEND;VALUE=DATE:20261219\nDTSTAMP:20261222T024459Z\nUID:virvlg0o7g2grk8c13rj4muelg@google.com\nCREATED:20261222T021456Z\nLAST-MODIFIED:20261222T021456Z\nSEQUENCE:0\nSTATUS:CONFIRMED\nSUMMARY:Nate & Nikki\nTRANSP:OPAQUE\nEND:VEVENT\nBEGIN:VEVENT\nDTSTART;VALUE=DATE:20261230\nDTEND;VALUE=DATE:20261231\nDTSTAMP:20261222T024459Z\nUID:mtgtjh59htgfaa2a7k71fqupjg@google.com\nCREATED:20261222T021511Z\nLAST-MODIFIED:20261222T021511Z\nSEQUENCE:0\nSTATUS:CONFIRMED\nSUMMARY:OFF\nTRANSP:OPAQUE\nEND:VEVENT\nBEGIN:VEVENT\nDTSTART;VALUE=DATE:20261203\nDTEND;VALUE=DATE:20261204\nDTSTAMP:20261222T024459Z\nUID:4p74vod9cqnigd5g5pj98ca7ak@google.com\nCREATED:20261222T021439Z\nLAST-MODIFIED:20261222T021439Z\nSEQUENCE:0\nSTATUS:CONFIRMED\nSUMMARY:Michael's B-day\nTRANSP:OPAQUE\nEND:VEVENT\nBEGIN:VEVENT\nDTSTART:20261201T140000Z\nDTEND:20261201T210000Z\nDTSTAMP:20261222T024459Z\nUID:p7des4lv2sfpcihk0il7p9h53c@google.com\nCREATED:20261222T021434Z\nLAST-MODIFIED:20261222T021434Z\nSEQUENCE:0\nSTATUS:CONFIRMED\nSUMMARY:Jessica work\nTRANSP:OPAQUE\nEND:VEVENT\nBEGIN:VEVENT\nDTSTART;VALUE=DATE:20261202\nDTEND;VALUE=DATE:20261203\nDTSTAMP:20261222T024459Z\nUID:afc5lcgmen9ofao3nu9gb2dfc4@google.com\nCREATED:20261222T021436Z\nLAST-MODIFIED:20261222T021437Z\nSEQUENCE:0\nSTATUS:CONFIRMED\nSUMMARY:Recycling\nTRANSP:OPAQUE\nEND:VEVENT\nBEGIN:VEVENT\nDTSTART;VALUE=DATE:20270101\nDTEND;VALUE=DATE:20270102\nDTSTAMP:20261222T024459Z\nUID:5h721h2n015rd4nfjc1vlhi444@google.com\nCREATED:20261222T021519Z\nLAST-MODIFIED:20261222T021519Z\nSEQUENCE:0\nSTATUS:CONFIRMED\nSUMMARY:Happy New Year\nTRANSP:OPAQUE\nEND:VEVENT\nBEGIN:VEVENT\nDTSTART;VALUE=DATE:20261204\nDTEND;VALUE=DATE:20261205\nDTSTAMP:20261222T024459Z\nUID:3qb1su87e951c9ruti572lu9e4@google.com\nCREATED:20261222T021441Z\nLAST-MODIFIED:20261222T021441Z\nSEQUENCE:0\nSTATUS:CONFIRMED\nSUMMARY:Nate & Nikki\nTRANSP:OPAQUE\nEND:VEVENT\nBEGIN:VEVENT\nDTSTART;VALUE=DATE:20261203\nDTEND;VALUE=DATE:20261204\nDTSTAMP:20261222T024459Z\nUID:47huk05sr370mh2el4c8m1nk5k@google.com\nCREATED:20261222T021440Z\nLAST-MODIFIED:20261222T021440Z\nSEQUENCE:0\nSTATUS:CONFIRMED\nSUMMARY:Grandpa's\nTRANSP:OPAQUE\nEND:VEVENT\nBEGIN:VEVENT\nDTSTART:20261224T220000Z\nDTEND:20261224T230000Z\nDTSTAMP:20261222T024459Z\nUID:4n4mkuq7ud4jqol4m6tvhne214@google.com\nCREATED:20261222T021502Z\nLAST-MODIFIED:20261222T021502Z\nSEQUENCE:0\nSTATUS:CONFIRMED\nSUMMARY:Christmas Service\nTRANSP:OPAQUE\nEND:VEVENT\nBEGIN:VEVENT\nDTSTART:20261221T183000Z\nDTEND:20261222T023000Z\nDTSTAMP:20261222T024459Z\nUID:02v250nd9khqqgvjsi5lk40k24@google.com\nCREATED:20261222T021459Z\nLAST-MODIFIED:20261222T021459Z\nSEQUENCE:0\nSTATUS:CONFIRMED\nSUMMARY:Jessica work\nTRANSP:OPAQUE\nEND:VEVENT\nBEGIN:VEVENT\nDTSTART;VALUE=DATE:20261231\nDTEND;VALUE=DATE:20270101\nDTSTAMP:20261222T024459Z\nUID:dqr7266lcrs7mjpff1sq2ts3a4@google.com\nCREATED:20261222T021512Z\nLAST-MODIFIED:20261222T022109Z\nSEQUENCE:1\nSTATUS:CONFIRMED\nSUMMARY:Garbage\nTRANSP:OPAQUE\nEND:VEVENT\nBEGIN:VEVENT\nDTSTART;VALUE=DATE:20261212\nDTEND;VALUE=DATE:20261213\nDTSTAMP:20261222T024459Z\nUID:6flvbt0bh39jsmrejsbaojsuo0@google.com\nCREATED:20261222T021448Z\nLAST-MODIFIED:20261222T021448Z\nSEQUENCE:0\nSTATUS:CONFIRMED\nSUMMARY:10:15 Steak 6p\nTRANSP:OPAQUE\nEND:VEVENT\nBEGIN:VEVENT\nDTSTART:20270101T180000Z\nDTEND:20270101T183000Z\nDTSTAMP:20261222T024459Z\nUID:vq8m37aj81olb4vp8sc7if8g24@google.com\nCREATED:20261222T021518Z\nLAST-MODIFIED:20261222T021518Z\nSEQUENCE:0\nSTATUS:CONFIRMED\nSUMMARY:Christmas @ Missy's\nTRANSP:OPAQUE\nEND:VEVENT\nBEGIN:VEVENT\nDTSTART;VALUE=DATE:20270107\nDTEND;VALUE=DATE:20270108\nRRULE:FREQ=WEEKLY;BYDAY=TH\nDTSTAMP:20261222T024459Z\nUID:7i8ieq9u4d1nam2v9a4cgtgp70@google.com\nCREATED:20261222T022010Z\nDESCRIPTION:Put garbage out Thursday night for Friday pickup.\nLAST-MODIFIED:20261222T022010Z\nSEQUENCE:0\nSTATUS:CONFIRMED\nSUMMARY:Garbage\nTRANSP:OPAQUE\nEND:VEVENT\nBEGIN:VEVENT\nDTSTART;VALUE=DATE:20261216\nDTEND;VALUE=DATE:20261217\nDTSTAMP:20261222T024459Z\nUID:8jck54tmfqfi7adum1l5q3rjp4@google.com\nCREATED:20261222T021453Z\nLAST-MODIFIED:20261222T021454Z\nSEQUENCE:0\nSTATUS:CONFIRMED\nSUMMARY:Recycling\nTRANSP:OPAQUE\nEND:VEVENT\nBEGIN:VEVENT\nDTSTART:20261225T150000Z\nDTEND:20261225T160000Z\nDTSTAMP:20261222T024459Z\nUID:q6ljtpi0maneamagec8qoa62ls@google.com\nCREATED:20261222T021505Z\nLAST-MODIFIED:20261222T021505Z\nSEQUENCE:0\nSTATUS:CONFIRMED\nSUMMARY:Church\nTRANSP:OPAQUE\nEND:VEVENT\nBEGIN:VEVENT\nDTSTART;VALUE=DATE:20261231\nDTEND;VALUE=DATE:20270101\nDTSTAMP:20261222T024459Z\nUID:d61armhekktclmba9ock231l5g@google.com\nCREATED:20261222T021516Z\nLAST-MODIFIED:20261222T021516Z\nSEQUENCE:0\nSTATUS:CONFIRMED\nSUMMARY:Grandpa's\nTRANSP:OPAQUE\nEND:VEVENT\nBEGIN:VEVENT\nDTSTART;VALUE=DATE:20261230\nDTEND;VALUE=DATE:20261231\nDTSTAMP:20261222T024459Z\nUID:4vckv35nknf10868mrtdt08pp8@google.com\nCREATED:20261222T021513Z\nLAST-MODIFIED:20261222T021513Z\nSEQUENCE:0\nSTATUS:CONFIRMED\nSUMMARY:Recycling\nTRANSP:OPAQUE\nEND:VEVENT\nBEGIN:VEVENT\nDTSTART;VALUE=DATE:20261203\nDTEND;VALUE=DATE:20261204\nDTSTAMP:20261222T024459Z\nUID:imqf68h7137i6hq0blcaeg597g@google.com\nCREATED:20261222T021438Z\nLAST-MODIFIED:20261222T021438Z\nSEQUENCE:0\nSTATUS:CONFIRMED\nSUMMARY:Garbage\nTRANSP:OPAQUE\nEND:VEVENT\nBEGIN:VEVENT\nDTSTART;VALUE=DATE:20270101\nDTEND;VALUE=DATE:20270102\nDTSTAMP:20261222T024459Z\nUID:i4qs5m4geb141assidah9svk38@google.com\nCREATED:20261222T021517Z\nLAST-MODIFIED:20261222T021517Z\nSEQUENCE:0\nSTATUS:CONFIRMED\nSUMMARY:OFF\nTRANSP:OPAQUE\nEND:VEVENT\nBEGIN:VEVENT\nDTSTART;VALUE=DATE:20270108\nDTEND;VALUE=DATE:20270109\nDTSTAMP:20261222T024459Z\nUID:64sbrpcit1bmtko7v8dmdlqp0g@google.com\nCREATED:20261222T021520Z\nLAST-MODIFIED:20261222T021520Z\nSEQUENCE:0\nSTATUS:CONFIRMED\nSUMMARY:Nate & Nikki\nTRANSP:OPAQUE\nEND:VEVENT\nBEGIN:VEVENT\nDTSTART;VALUE=DATE:20261228\nDTEND;VALUE=DATE:20261229\nDTSTAMP:20261222T024459Z\nUID:ucf1mid70b152sphbk6dvagu1o@google.com\nCREATED:20261222T021509Z\nLAST-MODIFIED:20261222T021509Z\nSEQUENCE:0\nSTATUS:CONFIRMED\nSUMMARY:Happy 21st Anniversary\nTRANSP:OPAQUE\nEND:VEVENT\nBEGIN:VEVENT\nDTSTART;VALUE=DATE:20261217\nDTEND;VALUE=DATE:20261218\nDTSTAMP:20261222T024459Z\nUID:4vpto2ec5omm94pnda1r04p52s@google.com\nCREATED:20261222T021454Z\nLAST-MODIFIED:20261222T021454Z\nSEQUENCE:0\nSTATUS:CONFIRMED\nSUMMARY:Garbage\nTRANSP:OPAQUE\nEND:VEVENT\nBEGIN:VEVENT\nDTSTART;VALUE=DATE:20261215\nDTEND;VALUE=DATE:20261216\nDTSTAMP:20261222T024459Z\nUID:j81q61dnb6m1efa1m92d29ku9c@google.com\nCREATED:20261222T021450Z\nLAST-MODIFIED:20261222T021450Z\nSEQUENCE:0\nSTATUS:CONFIRMED\nSUMMARY:Labs\nTRANSP:OPAQUE\nEND:VEVENT\nBEGIN:VEVENT\nDTSTART;VALUE=DATE:20261229\nDTEND;VALUE=DATE:20261230\nDTSTAMP:20261222T024459Z\nUID:51pnea0j4q8gtr3fq5qo74iums@google.com\nCREATED:20261222T021510Z\nLAST-MODIFIED:20261222T021510Z\nSEQUENCE:0\nSTATUS:CONFIRMED\nSUMMARY:OFF\nTRANSP:OPAQUE\nEND:VEVENT\nBEGIN:VEVENT\nDTSTART:20261216T183000Z\nDTEND:20261216T223000Z\nDTSTAMP:20261222T024459Z\nUID:qii46a2ec37ho7cdrsqo1q8kso@google.com\nCREATED:20261222T021451Z\nLAST-MODIFIED:20261222T021451Z\nSEQUENCE:0\nSTATUS:CONFIRMED\nSUMMARY:Jessica work\nTRANSP:OPAQUE\nEND:VEVENT\nBEGIN:VEVENT\nDTSTART:20261219T160000Z\nDTEND:20261219T170000Z\nDTSTAMP:20261222T024459Z\nUID:1i0f9qs093sh64vh0ed5tm41fk@google.com\nCREATED:20261222T021457Z\nLAST-MODIFIED:20261222T021457Z\nSEQUENCE:0\nSTATUS:CONFIRMED\nSUMMARY:Cats\nTRANSP:OPAQUE\nEND:VEVENT\nBEGIN:VEVENT\nDTSTART;VALUE=DATE:20261231\nDTEND;VALUE=DATE:20270101\nDTSTAMP:20261222T024459Z\nUID:ci5mcfv60d2bqknmu6pnn40qak@google.com\nCREATED:20261222T021514Z\nLAST-MODIFIED:20261222T021514Z\nSEQUENCE:0\nSTATUS:CONFIRMED\nSUMMARY:OFF\nTRANSP:OPAQUE\nEND:VEVENT\nBEGIN:VEVENT\nDTSTART;VALUE=DATE:20261220\nDTEND;VALUE=DATE:20261221\nDTSTAMP:20261222T024459Z\nUID:7sh726hhk4un3t435ev8f5k2kc@google.com\nCREATED:20261222T021458Z\nLAST-MODIFIED:20261222T021458Z\nSEQUENCE:0\nSTATUS:CONFIRMED\nSUMMARY:Pizza Ranch\nTRANSP:OPAQUE\nEND:VEVENT\nBEGIN:VEVENT\nDTSTART;VALUE=DATE:20261217\nDTEND;VALUE=DATE:20261218\nDTSTAMP:20261222T024459Z\nUID:65955uau8e730sf2dijh12p680@google.com\nCREATED:20261222T021455Z\nLAST-MODIFIED:20261222T021455Z\nSEQUENCE:0\nSTATUS:CONFIRMED\nSUMMARY:Grandpa's\nTRANSP:OPAQUE\nEND:VEVENT\nBEGIN:VEVENT\nDTSTART:20261207T183000Z\nDTEND:20261208T023000Z\nDTSTAMP:20261222T024459Z\nUID:fuktbbtraa9blp5215mpe8rues@google.com\nCREATED:20261222T021442Z\nLAST-MODIFIED:20261222T021442Z\nSEQUENCE:0\nSTATUS:CONFIRMED\nSUMMARY:Jessica work\nTRANSP:OPAQUE\nEND:VEVENT\nBEGIN:VEVENT\nDTSTART;VALUE=DATE:20261231\nDTEND;VALUE=DATE:20270101\nDTSTAMP:20261222T024459Z\nUID:3se4doaf8ldsuv25nkfirvilfo@google.com\nCREATED:20261222T021515Z\nLAST-MODIFIED:20261222T021515Z\nSEQUENCE:0\nSTATUS:CONFIRMED\nSUMMARY:New Year's Eve\nTRANSP:OPAQUE\nEND:VEVENT\nBEGIN:VEVENT\nDTSTART:20261208T200000Z\nDTEND:20261208T210000Z\nDTSTAMP:20261222T024459Z\nUID:3i70i2sdio5u34vsst6ha9s5fg@google.com\nCREATED:20261222T021444Z\nLAST-MODIFIED:20261222T021444Z\nSEQUENCE:0\nSTATUS:CONFIRMED\nSUMMARY:Mary\nTRANSP:OPAQUE\nEND:VEVENT\nBEGIN:VEVENT\nDTSTART:20261217T003000Z\nDTEND:20261217T013000Z\nDTSTAMP:20261222T024459Z\nUID:th6ovpaig31l676ul5d3rh63eg@google.com\nCREATED:20261222T021452Z\nLAST-MODIFIED:20261222T021453Z\nSEQUENCE:0\nSTATUS:CONFIRMED\nSUMMARY:ILS Christmas\nTRANSP:OPAQUE\nEND:VEVENT\nBEGIN:VEVENT\nDTSTART:20261201T220000Z\nDTEND:20261201T230000Z\nDTSTAMP:20261222T024459Z\nUID:chale216ih7qfdfhpsqb3kqe8g@google.com\nCREATED:20261222T021435Z\nLAST-MODIFIED:20261222T021435Z\nSEQUENCE:0\nSTATUS:CONFIRMED\nSUMMARY:Give Blood\nTRANSP:OPAQUE\nEND:VEVENT\nBEGIN:VEVENT\nDTSTART;VALUE=DATE:20261225\nDTEND;VALUE=DATE:20261226\nDTSTAMP:20261222T024459Z\nUID:203ostue5kkdmpob0p2dmedluo@google.com\nCREATED:20261222T021504Z\nLAST-MODIFIED:20261222T021504Z\nSEQUENCE:0\nSTATUS:CONFIRMED\nSUMMARY:Jen & Steve's\nTRANSP:OPAQUE\nEND:VEVENT\nBEGIN:VEVENT\nDTSTART;VALUE=DATE:20261208\nDTEND;VALUE=DATE:20261209\nDTSTAMP:20261222T024459Z\nUID:shom1f7gg95v7efm727paenqmk@google.com\nCREATED:20261222T021443Z\nLAST-MODIFIED:20261222T021443Z\nSEQUENCE:0\nSTATUS:CONFIRMED\nSUMMARY:Jess B-day\nTRANSP:OPAQUE\nEND:VEVENT\nBEGIN:VEVENT\nDTSTART;VALUE=DATE:20261210\nDTEND;VALUE=DATE:20261211\nDTSTAMP:20261222T024459Z\nUID:fqlrq0vteg1vqr68nhkpfm7alg@google.com\nCREATED:20261222T021446Z\nLAST-MODIFIED:20261222T021446Z\nSEQUENCE:0\nSTATUS:CONFIRMED\nSUMMARY:Garbage\nTRANSP:OPAQUE\nEND:VEVENT\nEND:VCALENDAR\n";
@@ -391,16 +398,16 @@ function applyTheme(m){
 
 /* ---- internet radio ---- */
 var STATIONS=[
-{n:'Christmas FM (holiday music)',u:'https://xmas-node1.zip.wf/live.aac'},
-{n:'KUXX Xtreme Country 105.7 Jackson',u:'https://ice23.securenetsystems.net/KUXX'},
-{n:'KKOJ 1190 Classic Country Jackson',u:'https://ice23.securenetsystems.net/KKOJ'},
-{n:'Q102 Classic Rock Milford',u:'https://ice23.securenetsystems.net/KUQQ'},
-{n:'FM104 KUOO Spirit Lake',u:'https://ice23.securenetsystems.net/KUOO'},
-{n:'MPR News 91.7 Worthington',u:'https://nis.stream.publicradio.org/nis.mp3'},
-{n:'Radio Paradise (main mix)',u:'https://stream.radioparadise.com/mp3-192'},
-{n:'Radio Paradise Rock',u:'https://stream.radioparadise.com/rock-192'},
-{n:'Radio Paradise Mellow',u:'https://stream.radioparadise.com/mellow-192'},
-{n:'Radio Paradise Global',u:'https://stream.radioparadise.com/global-192'}
+{n:'Christmas FM (holiday music)',u:'https://xmas-node1.zip.wf/live.aac',m:'icy'},
+{n:'KUXX Xtreme Country 105.7 Jackson',u:'https://ice23.securenetsystems.net/KUXX',m:'sns',cs:'KUXX'},
+{n:'KKOJ 1190 Classic Country Jackson',u:'https://ice23.securenetsystems.net/KKOJ',m:'sns',cs:'KKOJ'},
+{n:'Q102 Classic Rock Milford',u:'https://ice23.securenetsystems.net/KUQQ',m:'sns',cs:'KUQQ'},
+{n:'FM104 KUOO Spirit Lake',u:'https://ice23.securenetsystems.net/KUOO',m:'sns',cs:'KUOO'},
+{n:'MPR News 91.7 Worthington',u:'https://nis.stream.publicradio.org/nis.mp3',m:'icy'},
+{n:'Radio Paradise (main mix)',u:'https://stream.radioparadise.com/mp3-192',m:'icy'},
+{n:'Radio Paradise Rock',u:'https://stream.radioparadise.com/rock-192',m:'icy'},
+{n:'Radio Paradise Mellow',u:'https://stream.radioparadise.com/mellow-192',m:'icy'},
+{n:'Radio Paradise Global',u:'https://stream.radioparadise.com/global-192',m:'icy'}
 ];
 var stIdx=(new Date().getMonth()===11?0:1),radioOn=false;
 function radioEl(){return document.getElementById('radioaudio');}
@@ -410,14 +417,77 @@ function radioPlay(){
  a.src=STATIONS[stIdx].u;a.load();
  var pr=a.play();
  if(pr&&pr.catch)pr.catch(function(e){document.getElementById('station').innerHTML='Could not play ('+(e&&e.name?e.name:'error')+'). Tap Next.';});
- radioOn=true;
+ radioOn=true;document.body.className='radio-on';
  document.getElementById('playbtn').innerHTML='&#10073;&#10073; Stop';
+ setTicker('');fetchMeta();
+ if(metaTimer)clearInterval(metaTimer);metaTimer=setInterval(fetchMeta,30000);
 }
 function radioStop(){
  var a=radioEl();a.pause();a.removeAttribute('src');a.load();
- radioOn=false;
+ radioOn=false;document.body.className='';
+ if(metaTimer){clearInterval(metaTimer);metaTimer=null;}
+ if(metaXhr){try{metaXhr.abort();}catch(e){}metaXhr=null;}
+ curSong='';
  document.getElementById('station').innerHTML='Radio off';
  document.getElementById('playbtn').innerHTML='&#9654; Radio';
+}
+
+/* ---- now-playing song ticker across the bottom ---- */
+var metaTimer=null,metaXhr=null,curSong='';
+function setTicker(song){
+ var st=STATIONS[stIdx].n;
+ var txt=song?('\u266A Now playing on '+st+':  '+song+'  \u266A'):('\u266A '+st+' \u266A');
+ if(txt===curSong)return;curSong=txt;
+ var el=document.getElementById('tickertext');
+ el.textContent=txt;
+ el.style.animationName='none';
+ void el.offsetWidth;
+ var dur=Math.max(12,(window.innerWidth+el.offsetWidth)/90);
+ el.style.animationDuration=dur+'s';
+ el.style.animationName='tickmove';
+}
+function metaDone(idx,song){if(radioOn&&idx===stIdx&&song)setTicker(song);}
+function fetchMeta(){
+ if(!radioOn)return;
+ var idx=stIdx,st=STATIONS[idx];
+ if(metaXhr){try{metaXhr.abort();}catch(e){}metaXhr=null;}
+ try{
+  var x=new XMLHttpRequest();metaXhr=x;
+  if(st.m==='sns'){
+   x.open('GET','https://streamdb9web.securenetsystems.net/player_status_update/'+st.cs+'_history.xml?'+Math.random(),true);
+   x.timeout=15000;
+   x.onreadystatechange=function(){
+    if(x.readyState!==4)return;
+    var title='',artist='';
+    try{
+     var doc=x.responseXML;
+     if(doc){var songs=doc.getElementsByTagName('song');
+      if(songs.length){var t=songs[0].getElementsByTagName('title'),a=songs[0].getElementsByTagName('artist');
+       if(t.length)title=t[0].textContent;if(a.length)artist=a[0].textContent;}}
+    }catch(e){}
+    if(!title){var m=/<title>([^<]*)<\/title>/.exec(x.responseText||'');if(m)title=m[1];
+     var m2=/<artist>([^<]*)<\/artist>/.exec(x.responseText||'');if(m2)artist=m2[1];}
+    title=(title||'').replace(/^\s+|\s+$/g,'');artist=(artist||'').replace(/^\s+|\s+$/g,'');
+    if(title)metaDone(idx,artist?(artist+' - '+title):title);
+   };
+   x.send();
+  }else{ /* icy stream metadata */
+   x.open('GET',st.u,true);
+   try{x.setRequestHeader('Icy-MetaData','1');}catch(e){}
+   try{x.overrideMimeType('text/plain; charset=x-user-defined');}catch(e){}
+   var got=false;
+   x.onprogress=function(){
+    if(got)return;
+    var txt='';try{txt=x.responseText||'';}catch(e){return;}
+    var m=/StreamTitle='([^']*)'/.exec(txt);
+    if(m&&m[1]){got=true;metaDone(idx,m[1]);try{x.abort();}catch(e){}}
+    else if(txt.length>262144){got=true;try{x.abort();}catch(e){}}
+   };
+   x.onreadystatechange=function(){if(x.readyState===4&&!got&&x.responseText){var m=/StreamTitle='([^']*)'/.exec(x.responseText);if(m&&m[1])metaDone(idx,m[1]);}};
+   x.send();
+   setTimeout(function(){if(metaXhr===x&&!got){try{x.abort();}catch(e){}}},20000);
+  }
+ }catch(e){}
 }
 document.getElementById('playbtn').onclick=function(){if(radioOn)radioStop();else radioPlay();};
 document.getElementById('nextst').onclick=function(){stIdx=(stIdx+1)%STATIONS.length;radioPlay();};
