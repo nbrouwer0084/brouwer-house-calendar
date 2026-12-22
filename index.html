@@ -38,8 +38,9 @@ html,body{height:100%;background:#0b1220;color:#fff;font-family:Arial,Helvetica,
 #radio{display:flex;align-items:center;gap:8px;justify-content:center;padding:4px 8px;font-size:16px}
 #radio button{background:#1c2a44;color:#fff;border:none;border-radius:10px;padding:8px 14px;font-size:18px}
 #station{color:#cfe3ff}
-#theme{text-align:center;font-size:20px;font-weight:bold;padding:2px 0 4px}
-#themestrip{font-size:15px;letter-spacing:4px;opacity:.85;overflow:hidden;white-space:nowrap}
+#theme{text-align:center;font-size:30px;font-weight:bold;padding:6px 0 2px;line-height:1.15}
+#themescene{font-size:54px;letter-spacing:8px;line-height:1.15}
+#themestrip{font-size:20px;letter-spacing:6px;opacity:.9;overflow:hidden;white-space:nowrap}
 #stale{text-align:center;color:#ffb020;font-size:13px;height:16px}
 #fx{position:fixed;left:0;top:0;width:100%;height:100%;pointer-events:none;z-index:5}
 #orb{position:fixed;top:6px;right:46%;font-size:54px;pointer-events:none;z-index:4;display:none;text-shadow:0 0 26px #ffd43b}
@@ -52,6 +53,8 @@ html,body{height:100%;background:#0b1220;color:#fff;font-family:Arial,Helvetica,
  #fc{justify-content:flex-start}
  #monthbar{margin-top:auto}
  #month{font-size:26px}
+ #theme{font-size:34px}
+ #themescene{font-size:72px}
  .icons{font-size:20px}
 }
 @media (orientation:portrait){#side,#main{display:contents}}
@@ -179,24 +182,24 @@ function iconsFor(title){var s='';for(var i=0;i<ICONS.length;i++)if(ICONS[i][0].
 
 /* ---- monthly themes ---- */
 var THEMES=[
- {name:'Happy New Year!',icon:'\uD83C\uDF89',bg1:'#101a3a',bg2:'#2b1a4d',accent:'#ffd43b',cell:'#eef2ff',out:'#1a2447'},
- {name:"Valentine's Day",icon:'\u2764\uFE0F',bg1:'#3a0d24',bg2:'#6d1239',accent:'#ff8fab',cell:'#fff0f4',out:'#471630'},
- {name:"St. Patrick's Day",icon:'\u2618\uFE0F',bg1:'#07331f',bg2:'#0e5c36',accent:'#69db7c',cell:'#ecf9f0',out:'#123d28'},
- {name:'Spring / Easter',icon:'\uD83D\uDC30',bg1:'#173a4d',bg2:'#2b6a7a',accent:'#ffd6e8',cell:'#f2fbff',out:'#1d4252'},
- {name:"Mother's Day / Memorial Day",icon:'\uD83C\uDF38',bg1:'#2a1a4d',bg2:'#5b3a8a',accent:'#e5b8ff',cell:'#f7f0ff',out:'#352259'},
- {name:"Father's Day / Summer",icon:'\u2600\uFE0F',bg1:'#0d3a4d',bg2:'#146c8a',accent:'#ffd43b',cell:'#eefaff',out:'#174557'},
- {name:'Independence Day',icon:'\uD83C\uDDFA\uD83C\uDDF8',bg1:'#0d1f4d',bg2:'#6d1230',accent:'#ffffff',cell:'#f0f4ff',out:'#1a2a57'},
- {name:'Summer Days',icon:'\uD83C\uDF3B',bg1:'#4d2f0d',bg2:'#8a5a14',accent:'#ffe066',cell:'#fff8ec',out:'#573d1a'},
- {name:'Fall / Labor Day',icon:'\uD83C\uDF42',bg1:'#3d2408',bg2:'#7a4a12',accent:'#ffa94d',cell:'#fff4e8',out:'#4a3010'},
- {name:'Halloween',icon:'\uD83C\uDF83',bg1:'#1a0d2b',bg2:'#3d1657',accent:'#ff922b',cell:'#f7f0ff',out:'#2a1745'},
- {name:'Thanksgiving',icon:'\uD83E\uDD83',bg1:'#331a08',bg2:'#6d3a12',accent:'#ffb020',cell:'#fff6ec',out:'#452a10'},
- {name:'Merry Christmas',icon:'\uD83C\uDF84',bg1:'#0d2b1a',bg2:'#5c1220',accent:'#ffd43b',cell:'#f2fff6',out:'#173d28'}
+ {name:'Happy New Year!',icon:'\uD83C\uDF89',scene:'\uD83C\uDF89\uD83E\uDD42\u2728',bg1:'#101a3a',bg2:'#2b1a4d',accent:'#ffd43b',cell:'#eef2ff',out:'#1a2447'},
+ {name:"Valentine's Day",icon:'\u2764\uFE0F',scene:'\uD83D\uDC98\uD83C\uDF39\uD83D\uDC8C',bg1:'#3a0d24',bg2:'#6d1239',accent:'#ff8fab',cell:'#fff0f4',out:'#471630'},
+ {name:"St. Patrick's Day",icon:'\u2618\uFE0F',scene:'\u2618\uFE0F\uD83C\uDF08\uD83C\uDF7A',bg1:'#07331f',bg2:'#0e5c36',accent:'#69db7c',cell:'#ecf9f0',out:'#123d28'},
+ {name:'Spring / Easter',icon:'\uD83D\uDC30',scene:'\uD83D\uDC30\uD83E\uDD5A\uD83C\uDF37',bg1:'#173a4d',bg2:'#2b6a7a',accent:'#ffd6e8',cell:'#f2fbff',out:'#1d4252'},
+ {name:"Mother's Day / Memorial Day",icon:'\uD83C\uDF38',scene:'\uD83C\uDF38\uD83D\uDC90\uD83E\uDD8B',bg1:'#2a1a4d',bg2:'#5b3a8a',accent:'#e5b8ff',cell:'#f7f0ff',out:'#352259'},
+ {name:"Father's Day / Summer",icon:'\u2600\uFE0F',scene:'\u2600\uFE0F\uD83D\uDE0E\uD83C\uDFD6\uFE0F',bg1:'#0d3a4d',bg2:'#146c8a',accent:'#ffd43b',cell:'#eefaff',out:'#174557'},
+ {name:'Independence Day',icon:'\uD83C\uDDFA\uD83C\uDDF8',scene:'\uD83C\uDF86\uD83C\uDDFA\uD83C\uDDF8\uD83C\uDF87',bg1:'#0d1f4d',bg2:'#6d1230',accent:'#ffffff',cell:'#f0f4ff',out:'#1a2a57'},
+ {name:'Summer Days',icon:'\uD83C\uDF3B',scene:'\uD83C\uDF3B\uD83C\uDF3D\u2600\uFE0F',bg1:'#4d2f0d',bg2:'#8a5a14',accent:'#ffe066',cell:'#fff8ec',out:'#573d1a'},
+ {name:'Fall / Labor Day',icon:'\uD83C\uDF42',scene:'\uD83C\uDF42\uD83C\uDF41\uD83C\uDF4E',bg1:'#3d2408',bg2:'#7a4a12',accent:'#ffa94d',cell:'#fff4e8',out:'#4a3010'},
+ {name:'Halloween',icon:'\uD83C\uDF83',scene:'\uD83C\uDF83\uD83D\uDC7B\uD83E\uDD87',bg1:'#1a0d2b',bg2:'#3d1657',accent:'#ff922b',cell:'#f7f0ff',out:'#2a1745'},
+ {name:'Thanksgiving',icon:'\uD83E\uDD83',scene:'\uD83E\uDD83\uD83C\uDF41\uD83E\uDD67',bg1:'#331a08',bg2:'#6d3a12',accent:'#ffb020',cell:'#fff6ec',out:'#452a10'},
+ {name:'Merry Christmas',icon:'\uD83C\uDF84',scene:'\u26C4\uD83C\uDF84\uD83C\uDF85',bg1:'#0d2b1a',bg2:'#5c1220',accent:'#ffd43b',cell:'#f2fff6',out:'#173d28'}
 ];
 function applyTheme(m){
  var th=THEMES[m];
  document.body.style.background='linear-gradient(160deg,'+th.bg1+','+th.bg2+')';
  var strip='';for(var i=0;i<9;i++)strip+=th.icon+' ';
- document.getElementById('theme').innerHTML='<span style="color:'+th.accent+'">'+th.icon+' '+th.name+'</span><div id="themestrip">'+strip+'</div>';
+ var label=th.name;if(m===0)label='Happy '+viewY+'!';document.getElementById('theme').innerHTML='<div id="themescene">'+(th.scene||th.icon)+'</div><span style="color:'+th.accent+'">'+label+'</span><div id="themestrip">'+strip+'</div>';
  var cells=document.getElementsByClassName('cell');
  for(var j=0;j<cells.length;j++){
   if(String(cells[j].className).indexOf('out')>=0)cells[j].style.background=th.out;
