@@ -252,7 +252,7 @@ function applyTheme(m){
  var th=THEMES[m];
  document.body.style.background='linear-gradient(160deg,'+th.bg1+','+th.bg2+')';
  var strip='';for(var i=0;i<9;i++)strip+=th.icon+' ';
- var label=th.name;if(m===0)label='Happy '+viewY+'!';document.getElementById('theme').innerHTML='<div id="themescene">'+(th.scene||th.icon)+'</div><span style="color:'+th.accent+'">'+label+'</span><div id="themestrip">'+strip+'</div>';
+ var label=th.name;if(m===0)label='Happy '+viewY+'!';document.getElementById('theme').innerHTML='<div id="themescene">'+sceneSVG(m)+'</div><span style="color:'+th.accent+'">'+label+'</span><div id="themestrip">'+strip+'</div>';
  var cells=document.getElementsByClassName('cell');
  for(var j=0;j<cells.length;j++){
   if(String(cells[j].className).indexOf('out')>=0)cells[j].style.background=th.out;
