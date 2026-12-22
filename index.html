@@ -5,123 +5,95 @@
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
 html,body{height:100%;background:#0b1220;color:#fff;font-family:Arial,Helvetica,sans-serif;overflow:hidden}
-#app{display:flex;flex-direction:column;height:100%}
-#top{padding:10px 14px 4px;display:flex;justify-content:space-between;align-items:flex-start}
-#clock{font-size:64px;font-weight:bold;line-height:1}
-#clock small{font-size:26px;color:#ffb020}
-#date{font-size:22px;color:#cfe3ff;margin-top:2px}
-#wx{text-align:right}
-#wxtemp{font-size:52px;font-weight:bold;line-height:1}
-#wxdesc{font-size:17px;color:#cfe3ff}
-#fc{display:flex;gap:14px;justify-content:flex-end;margin-top:4px;font-size:14px;color:#cfe3ff;text-align:center}
-#fc b{color:#fff}
-#monthbar{display:flex;align-items:center;justify-content:space-between;padding:2px 14px}
-#month{font-size:34px;font-weight:bold}
-.nav{background:#1c2a44;color:#ffb020;border:none;font-size:28px;width:52px;height:44px;border-radius:10px}
-#gridwrap{flex:1;display:flex;flex-direction:column;padding:0 8px 6px;min-height:0}
+#app{display:flex;height:100%}
+/* main = grid (left in landscape), side = big picture panel (right) */
+#main{flex:1;display:flex;flex-direction:column;min-width:0;height:100%;padding:6px 4px 6px 8px}
+#side{width:34%;max-width:460px;display:flex;flex-direction:column;height:100%;padding:6px 8px 6px 4px}
+#monthbar{display:flex;align-items:center;justify-content:space-between;padding:0 4px 4px}
+#month{font-size:30px;font-weight:bold;text-shadow:0 2px 8px rgba(0,0,0,.5)}
+.nav{background:rgba(20,34,58,.85);color:#ffb020;border:none;font-size:28px;width:52px;height:42px;border-radius:10px}
+#gridwrap{flex:1;display:flex;flex-direction:column;min-height:0}
 #dow,#grid{display:grid;grid-template-columns:repeat(7,1fr);gap:2px}
-#dow div{text-align:center;font-size:14px;font-weight:bold;color:#9fc0ee;padding:3px 0}
-#grid{flex:1;grid-auto-rows:1fr}
-.cell{background:#f4f7fb;color:#16233a;border-radius:4px;padding:3px 4px 26px;position:relative;overflow:hidden;min-height:0}
+#dow div{text-align:center;font-size:14px;font-weight:bold;color:#dbeafe;padding:2px 0;text-shadow:0 1px 4px rgba(0,0,0,.6)}
+#grid{flex:1;min-height:0;grid-template-rows:repeat(6,minmax(0,1fr));grid-auto-rows:minmax(0,1fr)}
+.cell{background:#f4f7fb;color:#16233a;border-radius:5px;padding:3px 5px 26px;position:relative;overflow:hidden;min-height:0}
 .cell.out{background:#16233f;color:#7d94b8}
 .cell.today{box-shadow:inset 0 0 0 4px #e03131}
-.dnum{font-size:17px;font-weight:bold}
-.ev{font-size:12.5px;line-height:1.15}
+.dnum{font-size:18px;font-weight:bold}
+.ev{font-size:13px;line-height:1.18}
 .ev .t{color:#c2255c;font-weight:bold}
-.icons{position:absolute;left:0;right:0;bottom:1px;text-align:center;font-size:22px;line-height:1.05;letter-spacing:1px}
+.icons{position:absolute;left:0;right:0;bottom:1px;text-align:center;font-size:21px;line-height:1.05;letter-spacing:1px}
+#stale{display:none}
+/* big scene panel */
+#scenepanel{position:relative;flex:1;min-height:0;border-radius:14px;overflow:hidden;box-shadow:0 4px 24px rgba(0,0,0,.45)}
+#theme{position:absolute;left:0;top:0;width:100%;height:100%}
+#themescene{width:100%;height:100%;line-height:0}
+#themescene svg{width:100%;height:100%;display:block}
+#themelabel{position:absolute;left:0;right:0;bottom:8px;text-align:center;font-size:26px;font-weight:bold;color:#fff;text-shadow:0 2px 10px rgba(0,0,0,.75),0 0 22px rgba(0,0,0,.5)}
+#themestrip{display:none}
+/* clock + temperature up in the sky */
+#skyinfo{position:absolute;left:0;right:0;top:0;padding:12px 16px 26px;background:linear-gradient(rgba(8,18,38,.55),rgba(8,18,38,.22) 65%,rgba(8,18,38,0));text-shadow:0 2px 10px rgba(0,0,0,.8)}
+#clock{font-size:52px;font-weight:bold;line-height:1}
+#clock small{font-size:22px;color:#ffd43b}
+#date{font-size:19px;color:#eaf2ff;margin-top:2px}
+#wx{margin-top:8px}
+#wxtemp{font-size:56px;font-weight:bold;line-height:1}
+#wxdesc{font-size:17px;color:#eaf2ff;margin-top:2px}
+#fc{display:flex;gap:16px;margin-top:6px;font-size:14px;color:#dbeafe;text-align:center}
+#fc b{color:#fff}
+/* info under the picture */
+#putout{background:#c2255c;color:#fff;font-weight:bold;font-size:19px;text-align:center;border-radius:10px;padding:8px;margin:6px 0 0;display:none}
+#extra{font-size:16.5px;color:#e8f1ff;line-height:1.35;padding:7px 4px 2px}
+#extra b{color:#ffd43b}
+#extra .big{font-size:19px;font-weight:bold;color:#fff}
+#notes{font-size:16px;color:#e8f1ff;padding:3px 4px;max-height:74px;overflow:hidden}
+#notes .hd{font-weight:bold;color:#ffd43b}
+#notes li{margin-left:18px}
+#radio{display:flex;align-items:center;gap:8px;justify-content:center;padding:5px 2px 2px;font-size:15px}
+#radio button{background:#1c2a44;color:#fff;border:none;border-radius:10px;padding:9px 15px;font-size:17px}
+#station{color:#cfe3ff;text-align:center}
 #dayview{position:fixed;left:4%;right:4%;top:8%;bottom:8%;background:#f4f7fb;color:#16233a;border-radius:18px;z-index:20;padding:22px 26px;display:none;box-shadow:0 10px 60px rgba(0,0,0,.6);overflow:auto}
 #dayview h1{font-size:40px;margin-bottom:14px}
 #dayview .row{font-size:30px;padding:10px 0;border-bottom:1px solid #d5deeb}
 #dayview .row .t{color:#c2255c;font-weight:bold}
 #dayview .hint{margin-top:16px;font-size:18px;color:#5b6f8f}
 #dayclose{position:absolute;right:14px;top:10px;width:64px;height:64px;line-height:64px;text-align:center;font-size:44px;font-weight:bold;color:#fff;background:#c2255c;border-radius:50%}
-#radio{display:flex;align-items:center;gap:8px;justify-content:center;padding:4px 8px;font-size:16px}
-#radio button{background:#1c2a44;color:#fff;border:none;border-radius:10px;padding:8px 14px;font-size:18px}
-#station{color:#cfe3ff}
-#theme{text-align:center;font-size:23px;font-weight:bold;padding:2px 0;line-height:1.1}
-#themescene{line-height:0;width:100%;max-width:100%;overflow:hidden}#themescene svg{display:block;margin:0 auto;max-width:100%}
-#themestrip{display:none}
-
-#extra{font-size:16px;color:#e8f1ff;line-height:1.35;padding:6px 2px}
-#extra b{color:#ffd43b}
-#extra .big{font-size:19px;font-weight:bold;color:#fff}
-#putout{background:#c2255c;color:#fff;font-weight:bold;font-size:19px;text-align:center;border-radius:10px;padding:8px;margin:4px 0;display:none}
-#notes{font-size:16px;color:#e8f1ff;padding:4px 2px}
-#notes .hd{font-weight:bold;color:#ffd43b}
-#notes li{margin-left:18px}
 #saver{position:fixed;left:0;top:0;width:100%;height:100%;background:#000;z-index:30;display:none}#saver img{width:100%;height:100%;object-fit:contain}#saverclock{position:absolute;left:24px;bottom:18px;font-size:56px;font-weight:bold;color:#fff;text-shadow:0 2px 12px #000}
 #dim{position:fixed;left:0;top:0;width:100%;height:100%;background:#000;opacity:0;pointer-events:none;z-index:15}
-#stale{text-align:center;color:#ffb020;font-size:13px;height:16px}
 #fx{position:fixed;left:0;top:0;width:100%;height:100%;pointer-events:none;z-index:5}
-#orb{position:fixed;top:6px;right:46%;font-size:54px;pointer-events:none;z-index:4;display:none;text-shadow:0 0 26px #ffd43b}
-@media (orientation:landscape){
- #app{flex-direction:row}
- #side{width:27%;max-width:340px;display:flex;flex-direction:column;padding:12px}
- #main{flex:1;display:flex;flex-direction:column;min-width:0}
- #top{flex-direction:column}
- #wx{text-align:left;margin-top:14px}
- #fc{justify-content:flex-start}
- #monthbar{margin-top:auto}
- #month{font-size:26px}
- #theme{font-size:25px}
- .icons{font-size:20px}
+#orb{display:none}
+@media (orientation:portrait){
+ #app{flex-direction:column}
+ #side{order:1;width:100%;max-width:none;height:44%;padding:6px 8px 2px}
+ #main{order:2;height:auto;flex:1;padding:2px 8px 6px}
+ #clock{font-size:40px}#wxtemp{font-size:42px}#date{font-size:16px}#wxdesc{font-size:15px}
+ #extra{font-size:15px}#extra .big{font-size:17px}#notes{display:none}
+ #month{font-size:24px}.ev{font-size:12px}.icons{font-size:18px}
+ #themelabel{font-size:21px}
 }
-
-@media (orientation:landscape){
- #clock{font-size:46px}#date{font-size:19px}#wxtemp{font-size:38px}#wxdesc{font-size:15px}
- #fc{font-size:13px}#wx{margin-top:6px}#top{padding:4px 2px}
- #radio{font-size:14px;padding:2px}#radio button{padding:6px 10px;font-size:16px}
- #extra{font-size:18px;line-height:1.3}#extra .big{font-size:20px}
- #notes{font-size:18px}
- #theme{font-size:20px}#themescene svg{height:42px;width:auto}
- #month{font-size:24px}.nav{height:38px}
- #side{overflow:hidden}
-}
-
-@media (orientation:landscape){
- #side{padding:8px 12px}
- #clock{font-size:38px}#clock small{font-size:18px}#date{font-size:17px}
- #wxtemp{font-size:30px}#wxdesc{font-size:14px}#fc{display:none}
- #extra{font-size:16px;line-height:1.25}#extra .big{font-size:18px}
- #notes{font-size:16px}
- #theme{font-size:18px}#themescene svg{height:30px}
- #monthbar{margin-top:2px;padding:0 2px}#month{font-size:22px}.nav{height:34px;width:44px;font-size:24px}
-}
-@media (orientation:landscape){#themescene svg{width:100%;height:64px}}
-
-@media (orientation:landscape){
- #app{height:100%}
- #side{height:100%;justify-content:space-between;padding:14px 12px}
- #main{height:100%}
- #gridwrap{height:100%;padding-bottom:4px}
- #grid{flex:1;min-height:0;grid-template-rows:repeat(6,minmax(0,1fr));grid-auto-rows:minmax(0,1fr)}
- .cell{min-height:0}
- #stale{display:none}
- #themescene svg{width:100%;height:92px}
- #theme{font-size:22px}
- #month{font-size:26px}.nav{height:40px}
- #extra{font-size:17px;line-height:1.4}
- #notes{font-size:17px}
- #clock{font-size:44px}
- #wxtemp{font-size:34px}
-}
-@media (orientation:portrait){#side,#main{display:contents}}
 </style></head><body>
 <canvas id="fx"></canvas><div id="dim"></div><div id="saver"><img id="saverimg"><div id="saverclock"></div></div><div id="dayview"></div><div id="orb"></div>
 <div id="app">
- <div id="side">
-  <div id="top">
-   <div><div id="clock">--:--</div><div id="date"></div></div>
-   <div id="wx"><div id="wxtemp">--&deg;</div><div id="wxdesc">Lakefield, MN</div><div id="fc"></div></div>
+ <div id="main">
+  <div id="monthbar"><button class="nav" id="prev">&#8249;</button><div id="month"></div><button class="nav" id="next">&#8250;</button></div>
+  <div id="gridwrap">
+   <div id="dow"><div>SUN</div><div>MON</div><div>TUE</div><div>WED</div><div>THU</div><div>FRI</div><div>SAT</div></div>
+   <div id="grid"></div><div id="stale"></div>
   </div>
-  <audio id="radioaudio" preload="none"></audio><div id="radio"><button id="playbtn">&#9654; Radio</button><span id="station">Tap play for music</span><button id="nextst">Next &#8250;</button></div>
-<div id="putout"></div><div id="extra"></div><div id="notes"></div><div id="theme"></div><div id="monthbar"><button class="nav" id="prev">&#8249;</button><div id="month"></div><button class="nav" id="next">&#8250;</button></div>
  </div>
- <div id="main"><div id="gridwrap">
-  <div id="dow"><div>SUN</div><div>MON</div><div>TUE</div><div>WED</div><div>THU</div><div>FRI</div><div>SAT</div></div>
-  <div id="grid"></div><div id="stale"></div>
- </div></div>
+ <div id="side">
+  <div id="scenepanel">
+   <div id="theme"></div>
+   <div id="skyinfo">
+    <div id="clock">--:--</div><div id="date"></div>
+    <div id="wx"><div id="wxtemp">--&deg;</div><div id="wxdesc">Lakefield, MN</div><div id="fc"></div></div>
+   </div>
+  </div>
+  <div id="putout"></div><div id="extra"></div><div id="notes"></div>
+  <audio id="radioaudio" preload="none"></audio><div id="radio"><button id="playbtn">&#9654; Radio</button><span id="station">Tap play for music</span><button id="nextst">Next &#8250;</button></div>
+ </div>
 </div>
+<!-- bigscene-v19: grid left, big monthly picture right, temp+clock in the sky -->
 <script>
 var ICS_URL='https://calendar.google.com/calendar/ical/9228242714ba2760b3c6603911dc6eb4d09df93fd50a319807c1bd7d21299866%40group.calendar.google.com/public/basic.ics';
 var SEED="BEGIN:VCALENDAR\nPRODID:-//Google Inc//Google Calendar 70.9054//EN\nVERSION:2.0\nCALSCALE:GREGORIAN\nMETHOD:PUBLISH\nX-WR-CALNAME:BrouwerHouse\nX-WR-TIMEZONE:America/Chicago\nX-WR-CALDESC:Everything Jessica programs us to do :)\nBEGIN:VEVENT\nDTSTART;VALUE=DATE:20261224\nDTEND;VALUE=DATE:20261225\nDTSTAMP:20261222T024459Z\nUID:20l9dc3uu1voiq7gfvvlg2uhtk@google.com\nCREATED:20261222T021503Z\nLAST-MODIFIED:20261222T021503Z\nSEQUENCE:0\nSTATUS:CONFIRMED\nSUMMARY:Grandpa's\nTRANSP:OPAQUE\nEND:VEVENT\nBEGIN:VEVENT\nDTSTART;VALUE=DATE:20270113\nDTEND;VALUE=DATE:20270114\nRRULE:FREQ=WEEKLY;INTERVAL=2;BYDAY=WE\nDTSTAMP:20261222T024459Z\nUID:8o2g6kf18i274u6c2qvojhe9l8@google.com\nCREATED:20261222T022011Z\nDESCRIPTION:Put recycling out Wednesday night for Thursday pickup\\, every o\n ther week.\nLAST-MODIFIED:20261222T022012Z\nSEQUENCE:0\nSTATUS:CONFIRMED\nSUMMARY:Recycling\nTRANSP:OPAQUE\nEND:VEVENT\nBEGIN:VEVENT\nDTSTART;VALUE=DATE:20261224\nDTEND;VALUE=DATE:20261225\nDTSTAMP:20261222T024459Z\nUID:adon73ap2luum0u26128s37eeo@google.com\nCREATED:20261222T021501Z\nLAST-MODIFIED:20261222T022108Z\nSEQUENCE:1\nSTATUS:CONFIRMED\nSUMMARY:Garbage\nTRANSP:OPAQUE\nEND:VEVENT\nBEGIN:VEVENT\nDTSTART;VALUE=DATE:20270107\nDTEND;VALUE=DATE:20270108\nRRULE:FREQ=WEEKLY;BYDAY=TH\nDTSTAMP:20261222T024459Z\nUID:himt6vs3ct4aadgotiq20qq3v8@google.com\nCREATED:20261222T022008Z\nDESCRIPTION:Jessica's grandpa's every Thursday unless he says otherwise.\nLAST-MODIFIED:20261222T022009Z\nSEQUENCE:0\nSTATUS:CONFIRMED\nSUMMARY:Grandpa's\nTRANSP:OPAQUE\nEND:VEVENT\nBEGIN:VEVENT\nDTSTART:20261222T200000Z\nDTEND:20261222T210000Z\nDTSTAMP:20261222T024459Z\nUID:ps44qijcqa4qd7enskvtijvsqg@google.com\nCREATED:20261222T021500Z\nLAST-MODIFIED:20261222T021500Z\nSEQUENCE:0\nSTATUS:CONFIRMED\nSUMMARY:Mary\nTRANSP:OPAQUE\nEND:VEVENT\nBEGIN:VEVENT\nDTSTART;VALUE=DATE:20261225\nDTEND;VALUE=DATE:20261226\nDTSTAMP:20261222T024459Z\nUID:evs74hep0ns5b67576kjfs61vk@google.com\nCREATED:20261222T021503Z\nLAST-MODIFIED:20261222T021504Z\nSEQUENCE:0\nSTATUS:CONFIRMED\nSUMMARY:Merry Christmas\nTRANSP:OPAQUE\nEND:VEVENT\nBEGIN:VEVENT\nDTSTART:20261215T183000Z\nDTEND:20261216T023000Z\nDTSTAMP:20261222T024459Z\nUID:07g6ig90bo4g8sdp8umuksmpjs@google.com\nCREATED:20261222T021450Z\nLAST-MODIFIED:20261222T021450Z\nSEQUENCE:0\nSTATUS:CONFIRMED\nSUMMARY:Jessica work\nTRANSP:OPAQUE\nEND:VEVENT\nBEGIN:VEVENT\nDTSTART;VALUE=DATE:20261228\nDTEND;VALUE=DATE:20261229\nDTSTAMP:20261222T024459Z\nUID:1d5ivi7ftiubfuc4k68qhnt2q0@google.com\nCREATED:20261222T021508Z\nLAST-MODIFIED:20261222T021508Z\nSEQUENCE:0\nSTATUS:CONFIRMED\nSUMMARY:OFF\nTRANSP:OPAQUE\nEND:VEVENT\nBEGIN:VEVENT\nDTSTART:20261214T183000Z\nDTEND:20261215T023000Z\nDTSTAMP:20261222T024459Z\nUID:eujpee8agrr22813l36qjvadu0@google.com\nCREATED:20261222T021449Z\nLAST-MODIFIED:20261222T021449Z\nSEQUENCE:0\nSTATUS:CONFIRMED\nSUMMARY:Jessica work\nTRANSP:OPAQUE\nEND:VEVENT\nBEGIN:VEVENT\nDTSTART;VALUE=DATE:20261227\nDTEND;VALUE=DATE:20261228\nDTSTAMP:20261222T024459Z\nUID:grvgtbjmt627vqumf405opq63c@google.com\nCREATED:20261222T021507Z\nLAST-MODIFIED:20261222T021507Z\nSEQUENCE:0\nSTATUS:CONFIRMED\nSUMMARY:Best Buy +\nTRANSP:OPAQUE\nEND:VEVENT\nBEGIN:VEVENT\nDTSTART;VALUE=DATE:20261226\nDTEND;VALUE=DATE:20261227\nDTSTAMP:20261222T024459Z\nUID:j0fkuc1l1srgro8alfr8epdg0g@google.com\nCREATED:20261222T021506Z\nLAST-MODIFIED:20261222T021506Z\nSEQUENCE:0\nSTATUS:CONFIRMED\nSUMMARY:Christmas @ Mom & Dad's\nTRANSP:OPAQUE\nEND:VEVENT\nBEGIN:VEVENT\nDTSTART:20261210T010000Z\nDTEND:20261210T020000Z\nDTSTAMP:20261222T024459Z\nUID:jflejs5i1poihcme2pilqc5sbg@google.com\nCREATED:20261222T021445Z\nLAST-MODIFIED:20261222T021445Z\nSEQUENCE:0\nSTATUS:CONFIRMED\nSUMMARY:Church\nTRANSP:OPAQUE\nEND:VEVENT\nBEGIN:VEVENT\nDTSTART;VALUE=DATE:20261210\nDTEND;VALUE=DATE:20261211\nDTSTAMP:20261222T024459Z\nUID:15r014tphi8utsvkmd3ikviqpc@google.com\nCREATED:20261222T021447Z\nLAST-MODIFIED:20261222T021447Z\nSEQUENCE:0\nSTATUS:CONFIRMED\nSUMMARY:Grandpa's\nTRANSP:OPAQUE\nEND:VEVENT\nBEGIN:VEVENT\nDTSTART:20261203T010000Z\nDTEND:20261203T020000Z\nDTSTAMP:20261222T024459Z\nUID:sad7uc3bjtt3n16ilrd88ifm00@google.com\nCREATED:20261222T021436Z\nLAST-MODIFIED:20261222T021436Z\nSEQUENCE:0\nSTATUS:CONFIRMED\nSUMMARY:Church\nTRANSP:OPAQUE\nEND:VEVENT\nBEGIN:VEVENT\nDTSTART;VALUE=DATE:20261218\nDTEND;VALUE=DATE:20261219\nDTSTAMP:20261222T024459Z\nUID:virvlg0o7g2grk8c13rj4muelg@google.com\nCREATED:20261222T021456Z\nLAST-MODIFIED:20261222T021456Z\nSEQUENCE:0\nSTATUS:CONFIRMED\nSUMMARY:Nate & Nikki\nTRANSP:OPAQUE\nEND:VEVENT\nBEGIN:VEVENT\nDTSTART;VALUE=DATE:20261230\nDTEND;VALUE=DATE:20261231\nDTSTAMP:20261222T024459Z\nUID:mtgtjh59htgfaa2a7k71fqupjg@google.com\nCREATED:20261222T021511Z\nLAST-MODIFIED:20261222T021511Z\nSEQUENCE:0\nSTATUS:CONFIRMED\nSUMMARY:OFF\nTRANSP:OPAQUE\nEND:VEVENT\nBEGIN:VEVENT\nDTSTART;VALUE=DATE:20261203\nDTEND;VALUE=DATE:20261204\nDTSTAMP:20261222T024459Z\nUID:4p74vod9cqnigd5g5pj98ca7ak@google.com\nCREATED:20261222T021439Z\nLAST-MODIFIED:20261222T021439Z\nSEQUENCE:0\nSTATUS:CONFIRMED\nSUMMARY:Michael's B-day\nTRANSP:OPAQUE\nEND:VEVENT\nBEGIN:VEVENT\nDTSTART:20261201T140000Z\nDTEND:20261201T210000Z\nDTSTAMP:20261222T024459Z\nUID:p7des4lv2sfpcihk0il7p9h53c@google.com\nCREATED:20261222T021434Z\nLAST-MODIFIED:20261222T021434Z\nSEQUENCE:0\nSTATUS:CONFIRMED\nSUMMARY:Jessica work\nTRANSP:OPAQUE\nEND:VEVENT\nBEGIN:VEVENT\nDTSTART;VALUE=DATE:20261202\nDTEND;VALUE=DATE:20261203\nDTSTAMP:20261222T024459Z\nUID:afc5lcgmen9ofao3nu9gb2dfc4@google.com\nCREATED:20261222T021436Z\nLAST-MODIFIED:20261222T021437Z\nSEQUENCE:0\nSTATUS:CONFIRMED\nSUMMARY:Recycling\nTRANSP:OPAQUE\nEND:VEVENT\nBEGIN:VEVENT\nDTSTART;VALUE=DATE:20270101\nDTEND;VALUE=DATE:20270102\nDTSTAMP:20261222T024459Z\nUID:5h721h2n015rd4nfjc1vlhi444@google.com\nCREATED:20261222T021519Z\nLAST-MODIFIED:20261222T021519Z\nSEQUENCE:0\nSTATUS:CONFIRMED\nSUMMARY:Happy New Year\nTRANSP:OPAQUE\nEND:VEVENT\nBEGIN:VEVENT\nDTSTART;VALUE=DATE:20261204\nDTEND;VALUE=DATE:20261205\nDTSTAMP:20261222T024459Z\nUID:3qb1su87e951c9ruti572lu9e4@google.com\nCREATED:20261222T021441Z\nLAST-MODIFIED:20261222T021441Z\nSEQUENCE:0\nSTATUS:CONFIRMED\nSUMMARY:Nate & Nikki\nTRANSP:OPAQUE\nEND:VEVENT\nBEGIN:VEVENT\nDTSTART;VALUE=DATE:20261203\nDTEND;VALUE=DATE:20261204\nDTSTAMP:20261222T024459Z\nUID:47huk05sr370mh2el4c8m1nk5k@google.com\nCREATED:20261222T021440Z\nLAST-MODIFIED:20261222T021440Z\nSEQUENCE:0\nSTATUS:CONFIRMED\nSUMMARY:Grandpa's\nTRANSP:OPAQUE\nEND:VEVENT\nBEGIN:VEVENT\nDTSTART:20261224T220000Z\nDTEND:20261224T230000Z\nDTSTAMP:20261222T024459Z\nUID:4n4mkuq7ud4jqol4m6tvhne214@google.com\nCREATED:20261222T021502Z\nLAST-MODIFIED:20261222T021502Z\nSEQUENCE:0\nSTATUS:CONFIRMED\nSUMMARY:Christmas Service\nTRANSP:OPAQUE\nEND:VEVENT\nBEGIN:VEVENT\nDTSTART:20261221T183000Z\nDTEND:20261222T023000Z\nDTSTAMP:20261222T024459Z\nUID:02v250nd9khqqgvjsi5lk40k24@google.com\nCREATED:20261222T021459Z\nLAST-MODIFIED:20261222T021459Z\nSEQUENCE:0\nSTATUS:CONFIRMED\nSUMMARY:Jessica work\nTRANSP:OPAQUE\nEND:VEVENT\nBEGIN:VEVENT\nDTSTART;VALUE=DATE:20261231\nDTEND;VALUE=DATE:20270101\nDTSTAMP:20261222T024459Z\nUID:dqr7266lcrs7mjpff1sq2ts3a4@google.com\nCREATED:20261222T021512Z\nLAST-MODIFIED:20261222T022109Z\nSEQUENCE:1\nSTATUS:CONFIRMED\nSUMMARY:Garbage\nTRANSP:OPAQUE\nEND:VEVENT\nBEGIN:VEVENT\nDTSTART;VALUE=DATE:20261212\nDTEND;VALUE=DATE:20261213\nDTSTAMP:20261222T024459Z\nUID:6flvbt0bh39jsmrejsbaojsuo0@google.com\nCREATED:20261222T021448Z\nLAST-MODIFIED:20261222T021448Z\nSEQUENCE:0\nSTATUS:CONFIRMED\nSUMMARY:10:15 Steak 6p\nTRANSP:OPAQUE\nEND:VEVENT\nBEGIN:VEVENT\nDTSTART:20270101T180000Z\nDTEND:20270101T183000Z\nDTSTAMP:20261222T024459Z\nUID:vq8m37aj81olb4vp8sc7if8g24@google.com\nCREATED:20261222T021518Z\nLAST-MODIFIED:20261222T021518Z\nSEQUENCE:0\nSTATUS:CONFIRMED\nSUMMARY:Christmas @ Missy's\nTRANSP:OPAQUE\nEND:VEVENT\nBEGIN:VEVENT\nDTSTART;VALUE=DATE:20270107\nDTEND;VALUE=DATE:20270108\nRRULE:FREQ=WEEKLY;BYDAY=TH\nDTSTAMP:20261222T024459Z\nUID:7i8ieq9u4d1nam2v9a4cgtgp70@google.com\nCREATED:20261222T022010Z\nDESCRIPTION:Put garbage out Thursday night for Friday pickup.\nLAST-MODIFIED:20261222T022010Z\nSEQUENCE:0\nSTATUS:CONFIRMED\nSUMMARY:Garbage\nTRANSP:OPAQUE\nEND:VEVENT\nBEGIN:VEVENT\nDTSTART;VALUE=DATE:20261216\nDTEND;VALUE=DATE:20261217\nDTSTAMP:20261222T024459Z\nUID:8jck54tmfqfi7adum1l5q3rjp4@google.com\nCREATED:20261222T021453Z\nLAST-MODIFIED:20261222T021454Z\nSEQUENCE:0\nSTATUS:CONFIRMED\nSUMMARY:Recycling\nTRANSP:OPAQUE\nEND:VEVENT\nBEGIN:VEVENT\nDTSTART:20261225T150000Z\nDTEND:20261225T160000Z\nDTSTAMP:20261222T024459Z\nUID:q6ljtpi0maneamagec8qoa62ls@google.com\nCREATED:20261222T021505Z\nLAST-MODIFIED:20261222T021505Z\nSEQUENCE:0\nSTATUS:CONFIRMED\nSUMMARY:Church\nTRANSP:OPAQUE\nEND:VEVENT\nBEGIN:VEVENT\nDTSTART;VALUE=DATE:20261231\nDTEND;VALUE=DATE:20270101\nDTSTAMP:20261222T024459Z\nUID:d61armhekktclmba9ock231l5g@google.com\nCREATED:20261222T021516Z\nLAST-MODIFIED:20261222T021516Z\nSEQUENCE:0\nSTATUS:CONFIRMED\nSUMMARY:Grandpa's\nTRANSP:OPAQUE\nEND:VEVENT\nBEGIN:VEVENT\nDTSTART;VALUE=DATE:20261230\nDTEND;VALUE=DATE:20261231\nDTSTAMP:20261222T024459Z\nUID:4vckv35nknf10868mrtdt08pp8@google.com\nCREATED:20261222T021513Z\nLAST-MODIFIED:20261222T021513Z\nSEQUENCE:0\nSTATUS:CONFIRMED\nSUMMARY:Recycling\nTRANSP:OPAQUE\nEND:VEVENT\nBEGIN:VEVENT\nDTSTART;VALUE=DATE:20261203\nDTEND;VALUE=DATE:20261204\nDTSTAMP:20261222T024459Z\nUID:imqf68h7137i6hq0blcaeg597g@google.com\nCREATED:20261222T021438Z\nLAST-MODIFIED:20261222T021438Z\nSEQUENCE:0\nSTATUS:CONFIRMED\nSUMMARY:Garbage\nTRANSP:OPAQUE\nEND:VEVENT\nBEGIN:VEVENT\nDTSTART;VALUE=DATE:20270101\nDTEND;VALUE=DATE:20270102\nDTSTAMP:20261222T024459Z\nUID:i4qs5m4geb141assidah9svk38@google.com\nCREATED:20261222T021517Z\nLAST-MODIFIED:20261222T021517Z\nSEQUENCE:0\nSTATUS:CONFIRMED\nSUMMARY:OFF\nTRANSP:OPAQUE\nEND:VEVENT\nBEGIN:VEVENT\nDTSTART;VALUE=DATE:20270108\nDTEND;VALUE=DATE:20270109\nDTSTAMP:20261222T024459Z\nUID:64sbrpcit1bmtko7v8dmdlqp0g@google.com\nCREATED:20261222T021520Z\nLAST-MODIFIED:20261222T021520Z\nSEQUENCE:0\nSTATUS:CONFIRMED\nSUMMARY:Nate & Nikki\nTRANSP:OPAQUE\nEND:VEVENT\nBEGIN:VEVENT\nDTSTART;VALUE=DATE:20261228\nDTEND;VALUE=DATE:20261229\nDTSTAMP:20261222T024459Z\nUID:ucf1mid70b152sphbk6dvagu1o@google.com\nCREATED:20261222T021509Z\nLAST-MODIFIED:20261222T021509Z\nSEQUENCE:0\nSTATUS:CONFIRMED\nSUMMARY:Happy 21st Anniversary\nTRANSP:OPAQUE\nEND:VEVENT\nBEGIN:VEVENT\nDTSTART;VALUE=DATE:20261217\nDTEND;VALUE=DATE:20261218\nDTSTAMP:20261222T024459Z\nUID:4vpto2ec5omm94pnda1r04p52s@google.com\nCREATED:20261222T021454Z\nLAST-MODIFIED:20261222T021454Z\nSEQUENCE:0\nSTATUS:CONFIRMED\nSUMMARY:Garbage\nTRANSP:OPAQUE\nEND:VEVENT\nBEGIN:VEVENT\nDTSTART;VALUE=DATE:20261215\nDTEND;VALUE=DATE:20261216\nDTSTAMP:20261222T024459Z\nUID:j81q61dnb6m1efa1m92d29ku9c@google.com\nCREATED:20261222T021450Z\nLAST-MODIFIED:20261222T021450Z\nSEQUENCE:0\nSTATUS:CONFIRMED\nSUMMARY:Labs\nTRANSP:OPAQUE\nEND:VEVENT\nBEGIN:VEVENT\nDTSTART;VALUE=DATE:20261229\nDTEND;VALUE=DATE:20261230\nDTSTAMP:20261222T024459Z\nUID:51pnea0j4q8gtr3fq5qo74iums@google.com\nCREATED:20261222T021510Z\nLAST-MODIFIED:20261222T021510Z\nSEQUENCE:0\nSTATUS:CONFIRMED\nSUMMARY:OFF\nTRANSP:OPAQUE\nEND:VEVENT\nBEGIN:VEVENT\nDTSTART:20261216T183000Z\nDTEND:20261216T223000Z\nDTSTAMP:20261222T024459Z\nUID:qii46a2ec37ho7cdrsqo1q8kso@google.com\nCREATED:20261222T021451Z\nLAST-MODIFIED:20261222T021451Z\nSEQUENCE:0\nSTATUS:CONFIRMED\nSUMMARY:Jessica work\nTRANSP:OPAQUE\nEND:VEVENT\nBEGIN:VEVENT\nDTSTART:20261219T160000Z\nDTEND:20261219T170000Z\nDTSTAMP:20261222T024459Z\nUID:1i0f9qs093sh64vh0ed5tm41fk@google.com\nCREATED:20261222T021457Z\nLAST-MODIFIED:20261222T021457Z\nSEQUENCE:0\nSTATUS:CONFIRMED\nSUMMARY:Cats\nTRANSP:OPAQUE\nEND:VEVENT\nBEGIN:VEVENT\nDTSTART;VALUE=DATE:20261231\nDTEND;VALUE=DATE:20270101\nDTSTAMP:20261222T024459Z\nUID:ci5mcfv60d2bqknmu6pnn40qak@google.com\nCREATED:20261222T021514Z\nLAST-MODIFIED:20261222T021514Z\nSEQUENCE:0\nSTATUS:CONFIRMED\nSUMMARY:OFF\nTRANSP:OPAQUE\nEND:VEVENT\nBEGIN:VEVENT\nDTSTART;VALUE=DATE:20261220\nDTEND;VALUE=DATE:20261221\nDTSTAMP:20261222T024459Z\nUID:7sh726hhk4un3t435ev8f5k2kc@google.com\nCREATED:20261222T021458Z\nLAST-MODIFIED:20261222T021458Z\nSEQUENCE:0\nSTATUS:CONFIRMED\nSUMMARY:Pizza Ranch\nTRANSP:OPAQUE\nEND:VEVENT\nBEGIN:VEVENT\nDTSTART;VALUE=DATE:20261217\nDTEND;VALUE=DATE:20261218\nDTSTAMP:20261222T024459Z\nUID:65955uau8e730sf2dijh12p680@google.com\nCREATED:20261222T021455Z\nLAST-MODIFIED:20261222T021455Z\nSEQUENCE:0\nSTATUS:CONFIRMED\nSUMMARY:Grandpa's\nTRANSP:OPAQUE\nEND:VEVENT\nBEGIN:VEVENT\nDTSTART:20261207T183000Z\nDTEND:20261208T023000Z\nDTSTAMP:20261222T024459Z\nUID:fuktbbtraa9blp5215mpe8rues@google.com\nCREATED:20261222T021442Z\nLAST-MODIFIED:20261222T021442Z\nSEQUENCE:0\nSTATUS:CONFIRMED\nSUMMARY:Jessica work\nTRANSP:OPAQUE\nEND:VEVENT\nBEGIN:VEVENT\nDTSTART;VALUE=DATE:20261231\nDTEND;VALUE=DATE:20270101\nDTSTAMP:20261222T024459Z\nUID:3se4doaf8ldsuv25nkfirvilfo@google.com\nCREATED:20261222T021515Z\nLAST-MODIFIED:20261222T021515Z\nSEQUENCE:0\nSTATUS:CONFIRMED\nSUMMARY:New Year's Eve\nTRANSP:OPAQUE\nEND:VEVENT\nBEGIN:VEVENT\nDTSTART:20261208T200000Z\nDTEND:20261208T210000Z\nDTSTAMP:20261222T024459Z\nUID:3i70i2sdio5u34vsst6ha9s5fg@google.com\nCREATED:20261222T021444Z\nLAST-MODIFIED:20261222T021444Z\nSEQUENCE:0\nSTATUS:CONFIRMED\nSUMMARY:Mary\nTRANSP:OPAQUE\nEND:VEVENT\nBEGIN:VEVENT\nDTSTART:20261217T003000Z\nDTEND:20261217T013000Z\nDTSTAMP:20261222T024459Z\nUID:th6ovpaig31l676ul5d3rh63eg@google.com\nCREATED:20261222T021452Z\nLAST-MODIFIED:20261222T021453Z\nSEQUENCE:0\nSTATUS:CONFIRMED\nSUMMARY:ILS Christmas\nTRANSP:OPAQUE\nEND:VEVENT\nBEGIN:VEVENT\nDTSTART:20261201T220000Z\nDTEND:20261201T230000Z\nDTSTAMP:20261222T024459Z\nUID:chale216ih7qfdfhpsqb3kqe8g@google.com\nCREATED:20261222T021435Z\nLAST-MODIFIED:20261222T021435Z\nSEQUENCE:0\nSTATUS:CONFIRMED\nSUMMARY:Give Blood\nTRANSP:OPAQUE\nEND:VEVENT\nBEGIN:VEVENT\nDTSTART;VALUE=DATE:20261225\nDTEND;VALUE=DATE:20261226\nDTSTAMP:20261222T024459Z\nUID:203ostue5kkdmpob0p2dmedluo@google.com\nCREATED:20261222T021504Z\nLAST-MODIFIED:20261222T021504Z\nSEQUENCE:0\nSTATUS:CONFIRMED\nSUMMARY:Jen & Steve's\nTRANSP:OPAQUE\nEND:VEVENT\nBEGIN:VEVENT\nDTSTART;VALUE=DATE:20261208\nDTEND;VALUE=DATE:20261209\nDTSTAMP:20261222T024459Z\nUID:shom1f7gg95v7efm727paenqmk@google.com\nCREATED:20261222T021443Z\nLAST-MODIFIED:20261222T021443Z\nSEQUENCE:0\nSTATUS:CONFIRMED\nSUMMARY:Jess B-day\nTRANSP:OPAQUE\nEND:VEVENT\nBEGIN:VEVENT\nDTSTART;VALUE=DATE:20261210\nDTEND;VALUE=DATE:20261211\nDTSTAMP:20261222T024459Z\nUID:fqlrq0vteg1vqr68nhkpfm7alg@google.com\nCREATED:20261222T021446Z\nLAST-MODIFIED:20261222T021446Z\nSEQUENCE:0\nSTATUS:CONFIRMED\nSUMMARY:Garbage\nTRANSP:OPAQUE\nEND:VEVENT\nEND:VCALENDAR\n";
@@ -246,110 +218,159 @@ var THEMES=[
 
 
 function sceneSVG(m){
- var s='<svg width="170" height="72" preserveAspectRatio="xMidYMid slice" viewBox="0 0 150 64" xmlns="http://www.w3.org/2000/svg">';
- function bg(c){return '<rect x="0" y="0" width="150" height="64" fill="'+c+'"/>';}
- function ground(c){return '<ellipse cx="75" cy="64" rx="82" ry="10" fill="'+c+'"/>';}
- if(m===11){ /* Dec snowman */
-  s+=bg('#123524');
-  var tx=[14,34,116,136];
-  for(var t=0;t<tx.length;t++){var h=(t%2?34:44),y0=62-h;
-   s+='<polygon points="'+tx[t]+','+y0+' '+(tx[t]-13)+',62 '+(tx[t]+13)+',62" fill="#166534"/>';
-   s+='<polygon points="'+tx[t]+','+(y0+10)+' '+(tx[t]-10)+',62 '+(tx[t]+10)+',62" fill="#15803d"/>';
-   s+='<circle cx="'+(tx[t]-5)+'" cy="'+(62-h/2)+'" r="2.2" fill="#ef4444"/><circle cx="'+(tx[t]+5)+'" cy="'+(62-h/3)+'" r="2.2" fill="#fbbf24"/><circle cx="'+tx[t]+'" cy="'+(y0+6)+'" r="2.4" fill="#fde047"/>';}
-  s+=ground('#ffffff');
-  s+='<circle cx="75" cy="48" r="16" fill="#fff"/><circle cx="75" cy="27" r="12" fill="#fff"/>';
-  s+='<rect x="64" y="13" width="22" height="5" rx="2" fill="#222"/><rect x="68" y="2" width="14" height="12" fill="#222"/><rect x="68" y="10" width="14" height="4" fill="#dc2626"/>';
-  s+='<circle cx="70" cy="25" r="1.8" fill="#222"/><circle cx="80" cy="25" r="1.8" fill="#222"/>';
-  s+='<polygon points="75,28 89,31 75,34" fill="#f97316"/>';
-  s+='<path d="M68 33 Q75 37 82 33" stroke="#222" stroke-width="1.6" fill="none"/>';
-  s+='<rect x="64" y="37" width="22" height="6" rx="3" fill="#dc2626"/><rect x="82" y="40" width="6" height="13" rx="3" fill="#b91c1c"/>';
-  s+='<circle cx="75" cy="48" r="2" fill="#222"/><circle cx="75" cy="55" r="2" fill="#222"/>';
-  s+='<line x1="61" y1="45" x2="43" y2="34" stroke="#92400e" stroke-width="3.5" stroke-linecap="round"/>';
-  s+='<g><line x1="89" y1="45" x2="107" y2="30" stroke="#92400e" stroke-width="3.5" stroke-linecap="round"/><animateTransform attributeName="transform" type="rotate" values="0 89 45;-18 89 45;0 89 45" dur="1.6s" repeatCount="indefinite"/></g>';
-  var fx=[8,22,40,55,68,84,98,112,128,144,30,120];
-  for(var i=0;i<fx.length;i++){var d=(2.6+(i%5)*0.7).toFixed(1),dl=(-i*0.45).toFixed(2);
-   s+='<circle cx="'+fx[i]+'" cy="-4" r="'+(1.6+(i%3)*0.7)+'" fill="#fff" opacity="0.95"><animate attributeName="cy" values="-4;66" dur="'+d+'s" begin="'+dl+'s" repeatCount="indefinite"/><animate attributeName="cx" values="'+fx[i]+';'+(fx[i]+6)+';'+fx[i]+'" dur="'+d+'s" begin="'+dl+'s" repeatCount="indefinite"/></circle>';}
- }else if(m===0||m===6){ /* fireworks Jan/Jul */
-  s+=bg(m===6?'#101d42':'#141033');
-  var cols=['#fbbf24','#f472b6','#60a5fa','#34d399','#f87171','#fff'];
-  var ctr=[[28,26],[75,18],[122,28]];
-  for(var c=0;c<3;c++){
-   s+='<g><animate attributeName="opacity" values="1;0.25;1" dur="'+(1.8+c*0.5)+'s" begin="'+(-c*0.6)+'s" repeatCount="indefinite"/>';
-   for(var a=0;a<12;a++){var ang=a*Math.PI/6,r1=6,r2=17+(a%2)*5;
-    s+='<line x1="'+(ctr[c][0]+Math.cos(ang)*r1).toFixed(1)+'" y1="'+(ctr[c][1]+Math.sin(ang)*r1).toFixed(1)+'" x2="'+(ctr[c][0]+Math.cos(ang)*r2).toFixed(1)+'" y2="'+(ctr[c][1]+Math.sin(ang)*r2).toFixed(1)+'" stroke="'+cols[(c+a)%6]+'" stroke-width="2.6" stroke-linecap="round"/>';}
-   s+='<circle cx="'+ctr[c][0]+'" cy="'+ctr[c][1]+'" r="3" fill="#fff"/></g>';}
-  var sx=[10,45,60,95,140,52,105];
-  for(var i2=0;i2<sx.length;i2++)s+='<circle cx="'+sx[i2]+'" cy="'+(6+(i2%3)*7)+'" r="1.6" fill="#fff"><animate attributeName="opacity" values="1;0.2;1" dur="'+(1.2+i2*0.23)+'s" repeatCount="indefinite"/></circle>';
-  s+=ground('#1e3a5f');
-  if(m===6)s+='<rect x="62" y="46" width="26" height="15" fill="#fff"/><rect x="62" y="46" width="26" height="3" fill="#dc2626"/><rect x="62" y="52" width="26" height="3" fill="#dc2626"/><rect x="62" y="58" width="26" height="3" fill="#dc2626"/><rect x="62" y="46" width="11" height="8" fill="#1d4ed8"/>';
- }else if(m===1){ /* Feb hearts floating up */
-  s+=bg('#3b0a1e')+ground('#57102c');
+ /* Big picture panel scene: viewBox 300x430 (portrait-ish, slice-cropped).
+    Sky at top (clock/temp overlay sits there), landscape below. */
+ var s='<svg preserveAspectRatio="xMidYMid slice" viewBox="0 0 300 430" xmlns="http://www.w3.org/2000/svg">';
+ function sky(c1,c2){return '<defs><linearGradient id="sky'+m+'" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="'+c1+'"/><stop offset="1" stop-color="'+c2+'"/></linearGradient></defs><rect x="0" y="0" width="300" height="430" fill="url(#sky'+m+')"/>';}
+ function hills(c1,c2){return '<path d="M0 300 Q70 258 150 292 Q230 322 300 282 L300 430 L0 430Z" fill="'+c1+'"/><path d="M0 345 Q90 312 180 340 Q250 360 300 338 L300 430 L0 430Z" fill="'+c2+'"/>';}
+ function stars(n,ymax){var o='',x=[18,52,88,124,160,196,232,268,36,104,178,250,70,214,142,286];
+  for(var i=0;i<n;i++){var y=118+((i*37)%(ymax||120));o+='<circle cx="'+x[i%x.length]+'" cy="'+y+'" r="'+(1.6+(i%3)*0.8)+'" fill="#fff"><animate attributeName="opacity" values="1;0.25;1" dur="'+(1.4+(i%5)*0.4)+'s" begin="'+(-i*0.3)+'s" repeatCount="indefinite"/></circle>';}return o;}
+ function sun(cx,cy,r){var o='<g>';
+  for(var i=0;i<12;i++){var a=i*Math.PI/6;o+='<line x1="'+(cx+Math.cos(a)*(r+7)).toFixed(1)+'" y1="'+(cy+Math.sin(a)*(r+7)).toFixed(1)+'" x2="'+(cx+Math.cos(a)*(r+20)).toFixed(1)+'" y2="'+(cy+Math.sin(a)*(r+20)).toFixed(1)+'" stroke="#f59e0b" stroke-width="6" stroke-linecap="round"/>';}
+  o+='<animateTransform attributeName="transform" type="rotate" values="0 '+cx+' '+cy+';360 '+cx+' '+cy+'" dur="36s" repeatCount="indefinite"/></g>';
+  o+='<circle cx="'+cx+'" cy="'+cy+'" r="'+r+'" fill="#facc15"/><circle cx="'+(cx-r*0.35)+'" cy="'+(cy-r*0.15)+'" r="3" fill="#92400e"/><circle cx="'+(cx+r*0.35)+'" cy="'+(cy-r*0.15)+'" r="3" fill="#92400e"/><path d="M'+(cx-r*0.45)+' '+(cy+r*0.25)+' Q'+cx+' '+(cy+r*0.6)+' '+(cx+r*0.45)+' '+(cy+r*0.25)+'" stroke="#92400e" stroke-width="3.4" fill="none" stroke-linecap="round"/>';
+  return o;}
+ function moon(cx,cy,r,bg){return '<circle cx="'+cx+'" cy="'+cy+'" r="'+r+'" fill="#fde68a"/><circle cx="'+(cx-r*0.45)+'" cy="'+(cy-r*0.3)+'" r="'+(r*0.88)+'" fill="'+bg+'"/>';}
+ function pine(x,y,h,decor){var o='<rect x="'+(x-4)+'" y="'+(y-12)+'" width="8" height="14" fill="#713f12"/>';
+  o+='<polygon points="'+x+','+(y-h)+' '+(x-h*0.34)+','+(y-h*0.35)+' '+(x+h*0.34)+','+(y-h*0.35)+'" fill="#14532d"/>';
+  o+='<polygon points="'+x+','+(y-h*0.78)+' '+(x-h*0.42)+','+(y-h*0.12)+' '+(x+h*0.42)+','+(y-h*0.12)+'" fill="#166534"/>';
+  o+='<polygon points="'+x+','+(y-h*0.52)+' '+(x-h*0.5)+','+y+' '+(x+h*0.5)+','+y+'" fill="#15803d"/>';
+  if(decor){var cols=['#ef4444','#fbbf24','#38bdf8','#f472b6'];
+   for(var i=0;i<7;i++){var yy=y-h*0.12-i*h*0.11,xx=x+((i%2)?1:-1)*h*0.16*(1-i*0.09);
+    o+='<circle cx="'+xx.toFixed(0)+'" cy="'+yy.toFixed(0)+'" r="4" fill="'+cols[i%4]+'"><animate attributeName="opacity" values="1;0.35;1" dur="'+(1.2+i*0.22)+'s" repeatCount="indefinite"/></circle>';}
+   o+='<polygon points="'+x+','+(y-h-13)+' '+(x+4)+','+(y-h-3)+' '+(x+13)+','+(y-h-3)+' '+(x+6)+','+(y-h+3)+' '+(x+8)+','+(y-h+12)+' '+x+','+(y-h+6)+' '+(x-8)+','+(y-h+12)+' '+(x-6)+','+(y-h+3)+' '+(x-13)+','+(y-h-3)+' '+(x-4)+','+(y-h-3)+'" fill="#fde047"/>';}
+  return o;}
+ function house(x,y,w,h,wall,roof,snow){var o='';
+  o+='<rect x="'+x+'" y="'+(y-h)+'" width="'+w+'" height="'+h+'" fill="'+wall+'"/>';
+  o+='<polygon points="'+(x-7)+','+(y-h)+' '+(x+w/2)+','+(y-h-w*0.42)+' '+(x+w+7)+','+(y-h)+'" fill="'+roof+'"/>';
+  if(snow)o+='<polygon points="'+(x-7)+','+(y-h)+' '+(x+w/2)+','+(y-h-w*0.42)+' '+(x+w+7)+','+(y-h)+' '+(x+w-4)+','+(y-h)+' '+(x+w/2)+','+(y-h-w*0.30)+' '+(x+4)+','+(y-h)+'" fill="#ffffff"/>';
+  o+='<rect x="'+(x+w*0.14)+'" y="'+(y-h*0.72)+'" width="'+(w*0.24)+'" height="'+(h*0.3)+'" fill="#fde047" stroke="#92400e" stroke-width="2.5"/>';
+  o+='<rect x="'+(x+w*0.62)+'" y="'+(y-h*0.72)+'" width="'+(w*0.24)+'" height="'+(h*0.3)+'" fill="#fde047" stroke="#92400e" stroke-width="2.5"/>';
+  o+='<rect x="'+(x+w*0.4)+'" y="'+(y-h*0.44)+'" width="'+(w*0.2)+'" height="'+(h*0.44)+'" fill="#713f12"/>';
+  o+='<rect x="'+(x+w*0.72)+'" y="'+(y-h-w*0.34)+'" width="'+(w*0.14)+'" height="'+(w*0.3)+'" fill="#78716c"/>';
+  return o;}
+ function snowfall(n){var o='',x=[12,38,64,92,118,146,172,198,226,252,280,26,80,132,186,240,54,108,160,214,268,44,150,206];
+  for(var i=0;i<n;i++){var d=(4+(i%5)*0.9).toFixed(1),dl=(-i*0.5).toFixed(2);
+   o+='<circle cx="'+x[i%x.length]+'" cy="-6" r="'+(2.2+(i%3)*1.1)+'" fill="#fff" opacity="0.95"><animate attributeName="cy" values="-6;436" dur="'+d+'s" begin="'+dl+'s" repeatCount="indefinite"/><animate attributeName="cx" values="'+x[i%x.length]+';'+(x[i%x.length]+12)+';'+x[i%x.length]+'" dur="'+d+'s" begin="'+dl+'s" repeatCount="indefinite"/></circle>';}return o;}
+ function leaves(n,cols){var o='',x=[24,66,108,150,192,234,276,44,128,214,86,256];
+  for(var i=0;i<n;i++){var d=(5+(i%4)*1.1).toFixed(1),dl=(-i*0.7).toFixed(2);
+   o+='<g><path d="M0 -10 Q11 0 0 13 Q-11 0 0 -10Z" fill="'+cols[i%cols.length]+'"/><animateTransform attributeName="transform" type="translate" values="'+x[i%x.length]+',130;'+(x[i%x.length]+18)+',280;'+(x[i%x.length]-10)+',436" dur="'+d+'s" begin="'+dl+'s" repeatCount="indefinite"/><animateTransform attributeName="transform" type="rotate" values="0;200;360" dur="'+d+'s" begin="'+dl+'s" repeatCount="indefinite" additive="sum"/></g>';}return o;}
+ function fireworks(){var o='',cols=['#fbbf24','#f472b6','#60a5fa','#34d399','#f87171','#ffffff'];
+  var ctr=[[62,196],[150,158],[238,200]];
+  for(var c=0;c<3;c++){o+='<g><animate attributeName="opacity" values="1;0.2;1" dur="'+(2+c*0.6)+'s" begin="'+(-c*0.7)+'s" repeatCount="indefinite"/>';
+   for(var a=0;a<12;a++){var ang=a*Math.PI/6,r1=10,r2=30+(a%2)*11;
+    o+='<line x1="'+(ctr[c][0]+Math.cos(ang)*r1).toFixed(1)+'" y1="'+(ctr[c][1]+Math.sin(ang)*r1).toFixed(1)+'" x2="'+(ctr[c][0]+Math.cos(ang)*r2).toFixed(1)+'" y2="'+(ctr[c][1]+Math.sin(ang)*r2).toFixed(1)+'" stroke="'+cols[(c+a)%6]+'" stroke-width="4.4" stroke-linecap="round"/>';}
+   o+='<circle cx="'+ctr[c][0]+'" cy="'+ctr[c][1]+'" r="5" fill="#fff"/></g>';}return o;}
+
+ if(m===11){ /* Dec: Christmasy snowy village */
+  s+=sky('#1d3a6e','#7db3e8')+stars(12,110)+moon(258,150,21,'#3a5f96');
+  s+=hills('#dbeafe','#ffffff');
+  s+=house(18,352,74,58,'#fef3c7','#991b1b',1);
+  s+=house(206,344,70,54,'#fee2e2','#7f1d1d',1);
+  s+=pine(112,356,118,1)+pine(272,368,96,1)+pine(30,392,84,1);
+  /* birdhouse on post, left foreground like the cartoon */
+  s+='<rect x="52" y="356" width="7" height="58" fill="#713f12"/><rect x="34" y="318" width="44" height="42" rx="4" fill="#b45309"/><polygon points="28,320 56,292 84,320" fill="#7c2d12"/><polygon points="28,320 56,292 84,320 74,320 56,302 38,320" fill="#fff"/><circle cx="56" cy="336" r="8" fill="#451a03"/><rect x="47" y="350" width="18" height="5" rx="2" fill="#713f12"/>';
+  /* big snowman center-right foreground */
+  s+='<ellipse cx="172" cy="424" rx="58" ry="12" fill="#e0f2fe"/>';
+  s+='<circle cx="172" cy="384" r="42" fill="#fff"/><circle cx="172" cy="318" r="31" fill="#fff"/>';
+  s+='<rect x="143" y="288" width="58" height="9" rx="4" fill="#222"/><rect x="153" y="256" width="38" height="34" fill="#222"/><rect x="153" y="278" width="38" height="10" fill="#dc2626"/>';
+  s+='<circle cx="161" cy="314" r="3.6" fill="#222"/><circle cx="183" cy="314" r="3.6" fill="#222"/>';
+  s+='<polygon points="172,320 204,327 172,334" fill="#f97316"/>';
+  s+='<path d="M158 336 Q172 345 186 336" stroke="#222" stroke-width="3" fill="none" stroke-linecap="round"/>';
+  s+='<rect x="144" y="344" width="56" height="13" rx="6" fill="#dc2626"/><rect x="188" y="352" width="13" height="34" rx="6" fill="#b91c1c"/>';
+  s+='<circle cx="172" cy="378" r="4" fill="#222"/><circle cx="172" cy="396" r="4" fill="#222"/>';
+  s+='<line x1="134" y1="372" x2="94" y2="342" stroke="#92400e" stroke-width="7" stroke-linecap="round"/>';
+  s+='<g><line x1="210" y1="372" x2="252" y2="334" stroke="#92400e" stroke-width="7" stroke-linecap="round"/><animateTransform attributeName="transform" type="rotate" values="0 210 372;-20 210 372;0 210 372" dur="1.7s" repeatCount="indefinite"/></g>';
+  s+=snowfall(22);
+ }else if(m===0){ /* Jan: New Year fireworks over snowy village */
+  s+=sky('#101a3a','#2b3a6e')+stars(14,90)+fireworks();
+  s+=hills('#c7d7f5','#ffffff');
+  s+=house(28,368,80,62,'#fef3c7','#1e3a5f',1)+house(196,360,76,58,'#e0e7ff','#312e81',1);
+  s+=pine(150,378,104,0)+pine(272,396,84,0)+pine(24,404,72,0);
+  s+='<ellipse cx="150" cy="420" rx="120" ry="14" fill="#e0f2fe"/>'+snowfall(14);
+ }else if(m===6){ /* Jul: fireworks + flag */
+  s+=sky('#0d1f4d','#274b8f')+stars(12,90)+fireworks();
+  s+=hills('#14532d','#166534');
+  s+=house(24,372,76,58,'#fff7ed','#991b1b',0)+pine(258,384,110,0)+pine(206,392,84,0);
+  s+='<rect x="146" y="292" width="6" height="128" fill="#d6d3d1"/>';
+  s+='<g><rect x="152" y="294" width="76" height="44" fill="#fff"/>';
+  for(var i=0;i<4;i++)s+='<rect x="152" y="'+(294+i*12)+'" width="76" height="6" fill="#dc2626"/>';
+  s+='<rect x="152" y="294" width="32" height="24" fill="#1d4ed8"/>';
+  s+='<animateTransform attributeName="transform" type="rotate" values="-2 152 294;2 152 294;-2 152 294" dur="2.4s" repeatCount="indefinite"/></g>';
+ }else if(m===1){ /* Feb: hearts over pink dusk */
+  s+=sky('#6d1239','#f9a8d4');
+  s+=hills('#fbcfe8','#fff1f2');
+  s+=house(30,372,78,60,'#fff1f2','#9d174d',1)+pine(252,386,108,0);
+  s+='<rect x="146" y="336" width="9" height="72" fill="#713f12"/><circle cx="150" cy="316" r="42" fill="#f472b6"/><circle cx="116" cy="334" r="28" fill="#f9a8d4"/><circle cx="184" cy="334" r="28" fill="#ec4899"/>';
   function heart(x,y,sc,col,dur,dl){
-   return '<g transform="translate('+x+','+y+') scale('+sc+')"><path d="M0 10 C-16 -2 -13 -14 -6 -14 C-2 -14 0 -10 0 -7 C0 -10 2 -14 6 -14 C13 -14 16 -2 0 10Z" fill="'+col+'"/><animateTransform attributeName="transform" type="translate" values="'+x+','+(y+16)+';'+x+','+(y-14)+'" dur="'+dur+'s" begin="'+dl+'s" repeatCount="indefinite" additive="sum"/><animate attributeName="opacity" values="0;1;1;0" dur="'+dur+'s" begin="'+dl+'s" repeatCount="indefinite"/></g>';}
-  s+=heart(28,34,1,'#e11d48',3.4,0)+heart(58,38,1.5,'#f43f5e',4.1,-1.2)+heart(92,36,1.1,'#fb7185',3.7,-2)+heart(124,38,1.4,'#e11d48',4.4,-0.6)+heart(75,30,0.8,'#fda4af',3,-1.7);
- }else if(m===2){ /* Mar clover + rainbow */
-  s+=bg('#0c2e1a');
+   return '<g transform="translate('+x+','+y+') scale('+sc+')"><path d="M0 14 C-22 -3 -18 -19 -8 -19 C-3 -19 0 -14 0 -10 C0 -14 3 -19 8 -19 C18 -19 22 -3 0 14Z" fill="'+col+'"/><animateTransform attributeName="transform" type="translate" values="0,26;0,-30" dur="'+dur+'s" begin="'+dl+'s" repeatCount="indefinite" additive="sum"/><animate attributeName="opacity" values="0;1;1;0" dur="'+dur+'s" begin="'+dl+'s" repeatCount="indefinite"/></g>';}
+  s+=heart(52,300,1.1,'#e11d48',4,0)+heart(110,330,1.6,'#f43f5e',4.8,-1.4)+heart(196,322,1.2,'#fb7185',4.3,-2.2)+heart(256,300,1.5,'#e11d48',5.1,-0.7)+heart(150,262,0.9,'#fda4af',3.6,-1.9);
+ }else if(m===2){ /* Mar: rainbow + clovers */
+  s+=sky('#38bdf8','#bae6fd')+sun(256,168,26);
   var rc=['#ef4444','#f59e0b','#fde047','#22c55e','#3b82f6'];
-  for(var r=0;r<5;r++)s+='<path d="M'+(18+r*4)+' 58 A '+(57-r*4)+' '+(50-r*4)+' 0 0 1 '+(132-r*4)+' 58" stroke="'+rc[r]+'" stroke-width="4" fill="none" opacity="0.85"/>';
-  s+=ground('#14532d');
-  function clover(x,y,sc,dl){return '<g transform="translate('+x+','+y+') scale('+sc+')"><circle cx="-8" cy="-8" r="8" fill="#16a34a"/><circle cx="8" cy="-8" r="8" fill="#16a34a"/><circle cx="0" cy="4" r="8" fill="#22c55e"/><path d="M0 10 Q3 20 -4 24" stroke="#15803d" stroke-width="3" fill="none"/><animateTransform attributeName="transform" type="rotate" values="-6 0 20;6 0 20;-6 0 20" dur="2.6s" begin="'+dl+'s" repeatCount="indefinite" additive="sum"/></g>';}
-  s+=clover(38,34,1,0)+clover(75,28,1.35,-0.8)+clover(112,34,1,-1.6);
-  s+='<circle cx="52" cy="48" r="4" fill="#fbbf24"/><circle cx="98" cy="48" r="4" fill="#fbbf24"/>';
- }else if(m===3){ /* Apr egg + tulips + rain */
-  s+=bg('#173a4d')+ground('#4ade80');
-  var rx=[12,34,118,140,24,128];
-  for(var i3=0;i3<rx.length;i3++)s+='<line x1="'+rx[i3]+'" y1="-6" x2="'+(rx[i3]-4)+'" y2="4" stroke="#7dd3fc" stroke-width="2.4" stroke-linecap="round"><animateTransform attributeName="transform" type="translate" values="0,0;-6,64" dur="'+(0.9+(i3%3)*0.25)+'s" begin="'+(-i3*0.3)+'s" repeatCount="indefinite"/></line>';
-  s+='<g><ellipse cx="75" cy="36" rx="20" ry="26" fill="#f9a8d4"/><path d="M56 30 Q65 21 75 30 Q85 39 94 30" stroke="#fff" stroke-width="4.5" fill="none"/><path d="M58 44 Q66 36 75 44 Q84 52 92 44" stroke="#38bdf8" stroke-width="4.5" fill="none"/><circle cx="75" cy="20" r="3.4" fill="#fde047"/><animateTransform attributeName="transform" type="rotate" values="-4 75 60;4 75 60;-4 75 60" dur="2.2s" repeatCount="indefinite"/></g>';
-  function tulip(x,col,dl){return '<g><line x1="'+x+'" y1="62" x2="'+x+'" y2="44" stroke="#16a34a" stroke-width="3"/><path d="M'+(x-6)+' 32 L'+(x-6)+' 44 Q'+x+' 50 '+(x+6)+' 44 L'+(x+6)+' 32 L'+(x+3)+' 37 L'+x+' 31 L'+(x-3)+' 37Z" fill="'+col+'"/><animateTransform attributeName="transform" type="rotate" values="-5 '+x+' 62;5 '+x+' 62;-5 '+x+' 62" dur="2.4s" begin="'+dl+'s" repeatCount="indefinite"/></g>';}
-  s+=tulip(28,'#ef4444',0)+tulip(46,'#f59e0b',-0.7)+tulip(104,'#a855f7',-1.2)+tulip(124,'#ec4899',-0.4);
- }else if(m===4){ /* May flowers + butterfly */
-  s+=bg('#1d3a5f')+ground('#22c55e');
+  for(var r=0;r<5;r++)s+='<path d="M'+(16+r*7)+' 356 A '+(134-r*7)+' '+(150-r*7)+' 0 0 1 '+(284-r*7)+' 356" stroke="'+rc[r]+'" stroke-width="7" fill="none" opacity="0.85"/>';
+  s+=hills('#4ade80','#22c55e');
+  s+='<ellipse cx="34" cy="356" rx="34" ry="13" fill="#fff"/><ellipse cx="266" cy="356" rx="34" ry="13" fill="#fff"/>';
+  function clover(x,y,sc,dl){return '<g transform="translate('+x+','+y+') scale('+sc+')"><circle cx="-13" cy="-13" r="13" fill="#16a34a"/><circle cx="13" cy="-13" r="13" fill="#16a34a"/><circle cx="0" cy="6" r="13" fill="#22c55e"/><path d="M0 16 Q5 32 -6 40" stroke="#15803d" stroke-width="5" fill="none"/><animateTransform attributeName="transform" type="rotate" values="-6 0 34;6 0 34;-6 0 34" dur="2.8s" begin="'+dl+'s" repeatCount="indefinite" additive="sum"/></g>';}
+  s+=clover(74,356,1.15,0)+clover(150,340,1.6,-0.8)+clover(226,356,1.15,-1.6);
+  s+='<circle cx="106" cy="402" r="9" fill="#fbbf24"/><circle cx="122" cy="408" r="9" fill="#f59e0b"/><circle cx="196" cy="402" r="9" fill="#fbbf24"/>';
+ }else if(m===3){ /* Apr: spring rain, egg, tulips */
+  s+=sky('#2b6a7a','#a5d8e8');
+  s+='<g fill="#e2e8f0" opacity="0.92"><ellipse cx="70" cy="196" rx="52" ry="24"/><ellipse cx="112" cy="184" rx="40" ry="22"/><ellipse cx="216" cy="188" rx="56" ry="25"/><ellipse cx="256" cy="176" rx="38" ry="20"/></g>';
+  s+=hills('#86efac','#4ade80');
+  var rx=[30,66,104,142,180,218,256,48,160,238];
+  for(var i3=0;i3<rx.length;i3++)s+='<line x1="'+rx[i3]+'" y1="216" x2="'+(rx[i3]-7)+'" y2="234" stroke="#38bdf8" stroke-width="4" stroke-linecap="round"><animateTransform attributeName="transform" type="translate" values="0,0;-14,150" dur="'+(1+(i3%3)*0.28)+'s" begin="'+(-i3*0.32)+'s" repeatCount="indefinite"/></line>';
+  s+='<g><ellipse cx="150" cy="344" rx="46" ry="60" fill="#f9a8d4"/><path d="M106 330 Q128 312 150 330 Q172 348 194 330" stroke="#fff" stroke-width="9" fill="none"/><path d="M110 362 Q130 346 150 362 Q170 378 190 362" stroke="#38bdf8" stroke-width="9" fill="none"/><circle cx="150" cy="308" r="8" fill="#fde047"/><animateTransform attributeName="transform" type="rotate" values="-4 150 402;4 150 402;-4 150 402" dur="2.4s" repeatCount="indefinite"/></g>';
+  function tulip(x,col,dl){return '<g><line x1="'+x+'" y1="420" x2="'+x+'" y2="378" stroke="#16a34a" stroke-width="5"/><path d="M'+(x-13)+' 348 L'+(x-13)+' 376 Q'+x+' 388 '+(x+13)+' 376 L'+(x+13)+' 348 L'+(x+6)+' 360 L'+x+' 346 L'+(x-6)+' 360Z" fill="'+col+'"/><animateTransform attributeName="transform" type="rotate" values="-5 '+x+' 420;5 '+x+' 420;-5 '+x+' 420" dur="2.6s" begin="'+dl+'s" repeatCount="indefinite"/></g>';}
+  s+=tulip(44,'#ef4444',0)+tulip(84,'#f59e0b',-0.7)+tulip(216,'#a855f7',-1.2)+tulip(258,'#ec4899',-0.4);
+ }else if(m===4){ /* May: flowers + butterfly */
+  s+=sky('#5b8dd9','#c4b5fd')+sun(48,176,25);
+  s+=hills('#4ade80','#22c55e');
   function flower(x,y,petal,center,sc,dl){
-   var f='<g transform="translate('+x+','+y+') scale('+sc+')"><line x1="0" y1="6" x2="0" y2="30" stroke="#16a34a" stroke-width="3.4"/>';
-   for(var p=0;p<8;p++){var an=p*Math.PI/4;f+='<ellipse cx="'+(Math.cos(an)*13).toFixed(1)+'" cy="'+(Math.sin(an)*13).toFixed(1)+'" rx="8" ry="5" fill="'+petal+'" transform="rotate('+(p*45)+' '+(Math.cos(an)*13).toFixed(1)+' '+(Math.sin(an)*13).toFixed(1)+')"/>';}
-   f+='<circle cx="0" cy="0" r="7.5" fill="'+center+'"/><animateTransform attributeName="transform" type="rotate" values="-5 0 30;5 0 30;-5 0 30" dur="2.8s" begin="'+dl+'s" repeatCount="indefinite" additive="sum"/></g>';return f;}
-  s+=flower(32,30,'#f9a8d4','#fde047',1,0)+flower(75,24,'#fda4af','#fff',1.3,-0.9)+flower(118,30,'#c4b5fd','#fde047',1,-1.7);
-  s+='<g><ellipse cx="-6" cy="0" rx="7" ry="4.5" fill="#fb923c"/><ellipse cx="6" cy="0" rx="7" ry="4.5" fill="#fb923c"/><line x1="0" y1="-5" x2="0" y2="6" stroke="#222" stroke-width="2.6"/><animateTransform attributeName="transform" type="translate" values="14,14;70,6;128,16;70,24;14,14" dur="9s" repeatCount="indefinite"/></g>';
- }else if(m===5){ /* Jun sun + waves */
-  s+=bg('#0b3556');
-  s+='<g>';
-  for(var r2=0;r2<12;r2++){var aa=r2*Math.PI/6;s+='<line x1="'+(75+Math.cos(aa)*20).toFixed(1)+'" y1="'+(26+Math.sin(aa)*20).toFixed(1)+'" x2="'+(75+Math.cos(aa)*28).toFixed(1)+'" y2="'+(26+Math.sin(aa)*28).toFixed(1)+'" stroke="#f59e0b" stroke-width="4" stroke-linecap="round"/>';}
-  s+='<animateTransform attributeName="transform" type="rotate" values="0 75 26;360 75 26" dur="24s" repeatCount="indefinite"/></g>';
-  s+='<circle cx="75" cy="26" r="17" fill="#facc15"/><circle cx="69" cy="23" r="2" fill="#92400e"/><circle cx="81" cy="23" r="2" fill="#92400e"/><path d="M67 30 Q75 36 83 30" stroke="#92400e" stroke-width="2.2" fill="none"/>';
-  s+='<g><path d="M-20 54 Q0 46 20 54 Q40 62 60 54 Q80 46 100 54 Q120 62 140 54 Q160 46 180 54 L180 66 L-20 66Z" fill="#38bdf8"/><animateTransform attributeName="transform" type="translate" values="0,0;-20,0;0,0" dur="3.2s" repeatCount="indefinite"/></g>';
-  s+='<g><path d="M-20 60 Q0 54 20 60 Q40 66 60 60 Q80 54 100 60 Q120 66 140 60 Q160 54 180 60 L180 66 L-20 66Z" fill="#0284c7" opacity="0.85"/><animateTransform attributeName="transform" type="translate" values="-20,0;0,0;-20,0" dur="4s" repeatCount="indefinite"/></g>';
- }else if(m===7){ /* Aug sunflowers */
-  s+=bg('#3a2a08')+ground('#65a30d');
+   var f='<g transform="translate('+x+','+y+') scale('+sc+')"><line x1="0" y1="10" x2="0" y2="66" stroke="#16a34a" stroke-width="6"/>';
+   for(var p=0;p<8;p++){var an=p*Math.PI/4;f+='<ellipse cx="'+(Math.cos(an)*25).toFixed(1)+'" cy="'+(Math.sin(an)*25).toFixed(1)+'" rx="15" ry="9" fill="'+petal+'" transform="rotate('+(p*45)+' '+(Math.cos(an)*25).toFixed(1)+' '+(Math.sin(an)*25).toFixed(1)+')"/>';}
+   f+='<circle cx="0" cy="0" r="14" fill="'+center+'"/><animateTransform attributeName="transform" type="rotate" values="-5 0 66;5 0 66;-5 0 66" dur="3s" begin="'+dl+'s" repeatCount="indefinite" additive="sum"/></g>';return f;}
+  s+=flower(62,330,'#f9a8d4','#fde047',1.05,0)+flower(150,306,'#fda4af','#ffffff',1.4,-0.9)+flower(238,330,'#c4b5fd','#fde047',1.05,-1.7);
+  s+='<g><ellipse cx="-13" cy="0" rx="15" ry="9" fill="#fb923c"/><ellipse cx="13" cy="0" rx="15" ry="9" fill="#fb923c"/><line x1="0" y1="-10" x2="0" y2="13" stroke="#222" stroke-width="5"/><animateTransform attributeName="transform" type="translate" values="34,232;150,196;262,238;150,268;34,232" dur="10s" repeatCount="indefinite"/></g>';
+ }else if(m===5){ /* Jun: sun + beach waves */
+  s+=sky('#0284c7','#7dd3fc')+sun(150,216,40);
+  s+='<path d="M0 330 Q80 306 160 328 Q240 348 300 324 L300 430 L0 430Z" fill="#fde68a"/>';
+  s+='<g><path d="M-30 362 Q0 348 30 362 Q60 376 90 362 Q120 348 150 362 Q180 376 210 362 Q240 348 270 362 Q300 376 330 362 L330 434 L-30 434Z" fill="#38bdf8"/><animateTransform attributeName="transform" type="translate" values="0,0;-30,0;0,0" dur="3.4s" repeatCount="indefinite"/></g>';
+  s+='<g><path d="M-30 392 Q0 380 30 392 Q60 404 90 392 Q120 380 150 392 Q180 404 210 392 Q240 380 270 392 Q300 404 330 392 L330 434 L-30 434Z" fill="#0284c7" opacity="0.9"/><animateTransform attributeName="transform" type="translate" values="-30,0;0,0;-30,0" dur="4.2s" repeatCount="indefinite"/></g>';
+  s+='<polygon points="52,330 96,330 74,300" fill="#ef4444"/><rect x="72" y="330" width="5" height="34" fill="#713f12"/>';
+ }else if(m===7){ /* Aug: sunflower field */
+  s+=sky('#f59e0b','#fde68a')+sun(254,172,27);
+  s+=hills('#a3e635','#65a30d');
   function sunflower(x,y,sc,dl){
-   var f='<g transform="translate('+x+','+y+') scale('+sc+')"><line x1="0" y1="8" x2="0" y2="36" stroke="#16a34a" stroke-width="4"/><ellipse cx="-8" cy="24" rx="8" ry="4" fill="#22c55e" transform="rotate(-30 -8 24)"/>';
-   for(var p=0;p<12;p++){var an=p*Math.PI/6;f+='<ellipse cx="'+(Math.cos(an)*15).toFixed(1)+'" cy="'+(Math.sin(an)*15).toFixed(1)+'" rx="8" ry="4.4" fill="#f59e0b" transform="rotate('+(p*30)+' '+(Math.cos(an)*15).toFixed(1)+' '+(Math.sin(an)*15).toFixed(1)+')"/>';}
-   f+='<circle cx="0" cy="0" r="10" fill="#92400e"/><circle cx="-3" cy="-3" r="1.5" fill="#451a03"/><circle cx="3" cy="2" r="1.5" fill="#451a03"/><circle cx="-2" cy="4" r="1.5" fill="#451a03"/><animateTransform attributeName="transform" type="rotate" values="-4 0 36;4 0 36;-4 0 36" dur="3.4s" begin="'+dl+'s" repeatCount="indefinite" additive="sum"/></g>';return f;}
-  s+=sunflower(34,26,0.95,0)+sunflower(75,20,1.2,-1)+sunflower(116,26,0.95,-2);
-  s+='<circle cx="138" cy="10" r="7" fill="#fde047"><animate attributeName="r" values="7;8.4;7" dur="2.6s" repeatCount="indefinite"/></circle>';
- }else if(m===8){ /* Sep falling leaves */
-  s+=bg('#331a08')+ground('#7c2d12');
-  s+='<rect x="70" y="30" width="9" height="32" fill="#713f12"/><circle cx="75" cy="24" r="21" fill="#c2410c"/><circle cx="56" cy="32" r="14" fill="#ea580c"/><circle cx="94" cy="32" r="14" fill="#b45309"/>';
-  var lc=['#ea580c','#dc2626','#f59e0b','#f97316'];
-  var lx=[14,38,58,96,118,138,26,126];
-  for(var i4=0;i4<lx.length;i4++){var dd=(3.4+(i4%4)*0.8).toFixed(1),dl2=(-i4*0.55).toFixed(2);
-   s+='<g><path d="M0 -7 Q8 0 0 9 Q-8 0 0 -7Z" fill="'+lc[i4%4]+'"/><animateTransform attributeName="transform" type="translate" values="'+lx[i4]+',-8;'+(lx[i4]+12)+',30;'+(lx[i4]-6)+',66" dur="'+dd+'s" begin="'+dl2+'s" repeatCount="indefinite"/><animateTransform attributeName="transform" type="rotate" values="0;180;360" dur="'+dd+'s" begin="'+dl2+'s" repeatCount="indefinite" additive="sum"/></g>';}
- }else if(m===9){ /* Oct pumpkin + bat + moon */
-  s+=bg('#1a0d2b')+ground('#2a1745');
-  s+='<circle cx="128" cy="14" r="10" fill="#fde68a"/><circle cx="123" cy="11" r="9" fill="#1a0d2b"/>';
-  s+='<g><path d="M0 0 Q-9 -8 -18 -3 Q-11 1 -13 6 Q-6 3 0 7 Q6 3 13 6 Q11 1 18 -3 Q9 -8 0 0Z" fill="#111"/><animateTransform attributeName="transform" type="translate" values="-22,16;60,8;120,20;172,10" dur="7s" repeatCount="indefinite"/></g>';
-  s+='<ellipse cx="75" cy="42" rx="30" ry="21" fill="#ea580c"/><ellipse cx="75" cy="42" rx="17" ry="21" fill="#f97316"/><ellipse cx="75" cy="42" rx="30" ry="21" fill="none" stroke="#c2410c" stroke-width="2"/>';
-  s+='<rect x="70" y="15" width="9" height="11" rx="3" fill="#16a34a"/>';
-  s+='<g fill="#fde047"><polygon points="58,36 68,36 63,45"/><polygon points="82,36 92,36 87,45"/><path d="M56 50 Q75 62 94 50 L86 57 L75 52 L64 57Z"/><animate attributeName="opacity" values="1;0.45;1;0.7;1" dur="1.7s" repeatCount="indefinite"/></g>';
-  s+='<ellipse cx="28" cy="52" rx="13" ry="9" fill="#c2410c"/><ellipse cx="124" cy="52" rx="13" ry="9" fill="#c2410c"/>';
- }else{ /* Nov pie + steam */
-  s+=bg('#331a08')+ground('#571f08');
-  function steam(x,dl){return '<path d="M'+x+' 26 Q'+(x-5)+' 18 '+x+' 11 Q'+(x+5)+' 5 '+x+' -2" stroke="#fff" stroke-width="3" fill="none" stroke-linecap="round" opacity="0.8"><animate attributeName="opacity" values="0;0.85;0" dur="2.6s" begin="'+dl+'s" repeatCount="indefinite"/><animateTransform attributeName="transform" type="translate" values="0,4;0,-5" dur="2.6s" begin="'+dl+'s" repeatCount="indefinite"/></path>';}
-  s+=steam(58,0)+steam(75,-0.85)+steam(92,-1.7);
-  s+='<ellipse cx="75" cy="48" rx="42" ry="13" fill="#9a3412"/><ellipse cx="75" cy="42" rx="38" ry="12" fill="#f59e0b"/>';
-  s+='<path d="M42 40 L108 40 M48 34 L102 50 M102 34 L48 50" stroke="#b45309" stroke-width="4"/>';
-  s+='<circle cx="75" cy="34" r="9" fill="#fff7ed"/><circle cx="72" cy="31" r="2.6" fill="#fff"/>';
-  var lf=[[18,'#ea580c'],[132,'#dc2626'],[30,'#f59e0b'],[120,'#ea580c']];
-  for(var i5=0;i5<lf.length;i5++)s+='<g><path d="M0 -7 Q8 0 0 9 Q-8 0 0 -7Z" fill="'+lf[i5][1]+'"/><animateTransform attributeName="transform" type="translate" values="'+lf[i5][0]+',6;'+(lf[i5][0]+8)+',34;'+lf[i5][0]+',62" dur="'+(4+i5*0.7)+'s" begin="'+(-i5*1.1)+'s" repeatCount="indefinite"/><animateTransform attributeName="transform" type="rotate" values="0;200;360" dur="'+(4+i5*0.7)+'s" begin="'+(-i5*1.1)+'s" repeatCount="indefinite" additive="sum"/></g>';
+   var f='<g transform="translate('+x+','+y+') scale('+sc+')"><line x1="0" y1="14" x2="0" y2="84" stroke="#16a34a" stroke-width="7"/><ellipse cx="-16" cy="54" rx="16" ry="8" fill="#22c55e" transform="rotate(-30 -16 54)"/>';
+   for(var p=0;p<12;p++){var an=p*Math.PI/6;f+='<ellipse cx="'+(Math.cos(an)*29).toFixed(1)+'" cy="'+(Math.sin(an)*29).toFixed(1)+'" rx="15" ry="8" fill="#f59e0b" transform="rotate('+(p*30)+' '+(Math.cos(an)*29).toFixed(1)+' '+(Math.sin(an)*29).toFixed(1)+')"/>';}
+   f+='<circle cx="0" cy="0" r="19" fill="#92400e"/><circle cx="-6" cy="-5" r="3" fill="#451a03"/><circle cx="6" cy="4" r="3" fill="#451a03"/><circle cx="-3" cy="8" r="3" fill="#451a03"/><animateTransform attributeName="transform" type="rotate" values="-4 0 84;4 0 84;-4 0 84" dur="3.6s" begin="'+dl+'s" repeatCount="indefinite" additive="sum"/></g>';return f;}
+  s+=sunflower(64,318,1,0)+sunflower(150,292,1.3,-1)+sunflower(236,318,1,-2);
+ }else if(m===8){ /* Sep: autumn tree + leaves */
+  s+=sky('#7a4a12','#fbbf24');
+  s+=hills('#b45309','#92400e');
+  s+='<rect x="141" y="300" width="18" height="112" fill="#713f12"/><circle cx="150" cy="262" r="62" fill="#c2410c"/><circle cx="98" cy="292" r="42" fill="#ea580c"/><circle cx="202" cy="292" r="42" fill="#b45309"/><circle cx="150" cy="238" r="14" fill="#dc2626"/><circle cx="112" cy="272" r="11" fill="#f59e0b"/><circle cx="190" cy="266" r="11" fill="#dc2626"/>';
+  s+=house(16,398,66,50,'#fef3c7','#7c2d12',0)+pine(262,404,86,0);
+  s+=leaves(10,['#ea580c','#dc2626','#f59e0b','#f97316']);
+ }else if(m===9){ /* Oct: Halloween */
+  s+=sky('#1a0d2b','#3d1657')+stars(12,80)+moon(248,176,30,'#2a1245');
+  s+='<g><path d="M0 0 Q-16 -14 -32 -5 Q-20 2 -23 11 Q-11 5 0 13 Q11 5 23 11 Q20 2 32 -5 Q16 -14 0 0Z" fill="#111"/><animateTransform attributeName="transform" type="translate" values="-40,220;110,190;230,226;340,196" dur="8s" repeatCount="indefinite"/></g>';
+  s+=hills('#2a1745','#1e1033');
+  s+=house(18,382,72,62,'#312e4a','#111827',0);
+  s+='<ellipse cx="168" cy="368" rx="64" ry="46" fill="#ea580c"/><ellipse cx="168" cy="368" rx="37" ry="46" fill="#f97316"/><ellipse cx="168" cy="368" rx="64" ry="46" fill="none" stroke="#c2410c" stroke-width="3.4"/>';
+  s+='<rect x="159" y="308" width="17" height="22" rx="5" fill="#16a34a"/>';
+  s+='<g fill="#fde047"><polygon points="132,354 152,354 142,372"/><polygon points="184,354 204,354 194,372"/><path d="M128 386 Q168 410 208 386 L192 400 L168 390 L144 400Z"/><animate attributeName="opacity" values="1;0.45;1;0.7;1" dur="1.8s" repeatCount="indefinite"/></g>';
+  s+='<ellipse cx="66" cy="406" rx="28" ry="19" fill="#c2410c"/><ellipse cx="262" cy="408" rx="26" ry="18" fill="#c2410c"/>';
+ }else{ /* Nov: Thanksgiving pie */
+  s+=sky('#6d3a12','#f59e0b');
+  s+=hills('#92400e','#713f12');
+  s+=house(24,376,76,60,'#fef3c7','#7c2d12',0)+pine(256,390,100,0);
+  function steam(x,dl){return '<path d="M'+x+' 306 Q'+(x-9)+' 288 '+x+' 272 Q'+(x+9)+' 258 '+x+' 242" stroke="#fff" stroke-width="6" fill="none" stroke-linecap="round" opacity="0.85"><animate attributeName="opacity" values="0;0.9;0" dur="2.8s" begin="'+dl+'s" repeatCount="indefinite"/><animateTransform attributeName="transform" type="translate" values="0,7;0,-9" dur="2.8s" begin="'+dl+'s" repeatCount="indefinite"/></path>';}
+  s+=steam(112,0)+steam(150,-0.9)+steam(188,-1.8);
+  s+='<ellipse cx="150" cy="386" rx="96" ry="28" fill="#9a3412"/><ellipse cx="150" cy="372" rx="88" ry="26" fill="#f59e0b"/>';
+  s+='<path d="M72 368 L228 368 M86 354 L214 388 M214 354 L86 388" stroke="#b45309" stroke-width="8"/>';
+  s+='<circle cx="150" cy="354" r="19" fill="#fff7ed"/><circle cx="143" cy="347" r="6" fill="#ffffff"/>';
+  s+=leaves(8,['#ea580c','#dc2626','#f59e0b']);
  }
  return s+'</svg>';
 }
@@ -358,7 +379,7 @@ function applyTheme(m){
  var th=THEMES[m];
  document.body.style.background='linear-gradient(160deg,'+th.bg1+','+th.bg2+')';
  var strip='';for(var i=0;i<9;i++)strip+=th.icon+' ';
- var label=th.name;if(m===0)label='Happy '+viewY+'!';document.getElementById('theme').innerHTML='<div id="themescene">'+sceneSVG(m)+'</div><span style="color:'+th.accent+'">'+label+'</span><div id="themestrip">'+strip+'</div>';
+ var label=th.name;if(m===0)label='Happy '+viewY+'!';document.getElementById('theme').innerHTML='<div id="themescene">'+sceneSVG(m)+'</div><div id="themelabel">'+label+'</div><div id="themestrip">'+strip+'</div>';
  var cells=document.getElementsByClassName('cell');
  for(var j=0;j<cells.length;j++){
   if(String(cells[j].className).indexOf('out')>=0)cells[j].style.background=th.out;
@@ -579,9 +600,7 @@ function loadWeather(){
   else if(code===0||code===1)wxMode=c.is_day?'sun':'moon';
   else wxMode='cloud';
   var orb=document.getElementById('orb');
-  if(wxMode==='sun'){orb.innerHTML='\u2600\uFE0F';orb.style.display='block';}
-  else if(wxMode==='moon'){orb.innerHTML='\uD83C\uDF19';orb.style.display='block';}
-  else orb.style.display='none';
+  orb.style.display='none'; /* sun/moon now live in the scene picture */
  });
 }
 
@@ -630,6 +649,7 @@ document.addEventListener('click',function(){armSaver();},true);
 armSaver();
 
 /* ---- boot ---- */
+(function(){var q=location.search.match(/[?&]m=(\d{1,2})/);if(q){var mm=parseInt(q[1],10);if(mm>=1&&mm<=12){viewM=mm-1;viewY=chicagoNow().y;}}})();
 useFallback();stale=false;render();renderNotes(); /* seed shows instantly, no stale flag until fetch fails */
 syncTime();loadCalendar();loadWeather();
 setInterval(syncTime,15*60*1000);
