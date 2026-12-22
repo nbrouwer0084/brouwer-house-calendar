@@ -229,7 +229,7 @@ function xhr(url,cb){
 function loadCalendar(){
  var bust=ICS_URL+'?t='+Math.floor(new Date().getTime()/60000);
  var enc=encodeURIComponent(bust);
- var urls=[bust,
+ var urls=['calendar.ics?t='+Math.floor(new Date().getTime()/60000),bust,
   'https://api.allorigins.win/raw?url='+enc,
   'https://api.codetabs.com/v1/proxy?quest='+bust,
   'https://api.allorigins.win/get?url='+enc];
