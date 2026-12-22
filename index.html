@@ -88,6 +88,23 @@ html,body{height:100%;background:#0b1220;color:#fff;font-family:Arial,Helvetica,
  #monthbar{margin-top:2px;padding:0 2px}#month{font-size:22px}.nav{height:34px;width:44px;font-size:24px}
 }
 @media (orientation:landscape){#themescene svg{width:100%;height:64px}}
+
+@media (orientation:landscape){
+ #app{height:100%}
+ #side{height:100%;justify-content:space-between;padding:14px 12px}
+ #main{height:100%}
+ #gridwrap{height:100%;padding-bottom:4px}
+ #grid{flex:1;min-height:0;grid-template-rows:repeat(6,minmax(0,1fr));grid-auto-rows:minmax(0,1fr)}
+ .cell{min-height:0}
+ #stale{display:none}
+ #themescene svg{width:100%;height:92px}
+ #theme{font-size:22px}
+ #month{font-size:26px}.nav{height:40px}
+ #extra{font-size:17px;line-height:1.4}
+ #notes{font-size:17px}
+ #clock{font-size:44px}
+ #wxtemp{font-size:34px}
+}
 @media (orientation:portrait){#side,#main{display:contents}}
 </style></head><body>
 <canvas id="fx"></canvas><div id="dim"></div><div id="saver"><img id="saverimg"><div id="saverclock"></div></div><div id="dayview"></div><div id="orb"></div>
