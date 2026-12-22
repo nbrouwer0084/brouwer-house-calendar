@@ -1,0 +1,296 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Brouwer House Calendar</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;background:#0b1220;color:#fff;font-family:Arial,Helvetica,sans-serif;overflow:hidden}
+#app{display:flex;flex-direction:column;height:100%}
+#top{padding:10px 14px 4px;display:flex;justify-content:space-between;align-items:flex-start}
+#clock{font-size:64px;font-weight:bold;line-height:1}
+#clock small{font-size:26px;color:#ffb020}
+#date{font-size:22px;color:#cfe3ff;margin-top:2px}
+#wx{text-align:right}
+#wxtemp{font-size:52px;font-weight:bold;line-height:1}
+#wxdesc{font-size:17px;color:#cfe3ff}
+#fc{display:flex;gap:14px;justify-content:flex-end;margin-top:4px;font-size:14px;color:#cfe3ff;text-align:center}
+#fc b{color:#fff}
+#monthbar{display:flex;align-items:center;justify-content:space-between;padding:2px 14px}
+#month{font-size:34px;font-weight:bold}
+.nav{background:#1c2a44;color:#ffb020;border:none;font-size:28px;width:52px;height:44px;border-radius:10px}
+#gridwrap{flex:1;display:flex;flex-direction:column;padding:0 8px 6px;min-height:0}
+#dow,#grid{display:grid;grid-template-columns:repeat(7,1fr);gap:2px}
+#dow div{text-align:center;font-size:14px;font-weight:bold;color:#9fc0ee;padding:3px 0}
+#grid{flex:1;grid-auto-rows:1fr}
+.cell{background:#f4f7fb;color:#16233a;border-radius:4px;padding:3px 4px;position:relative;overflow:hidden;min-height:0}
+.cell.out{background:#16233f;color:#7d94b8}
+.cell.today{box-shadow:inset 0 0 0 4px #e03131}
+.dnum{font-size:17px;font-weight:bold}
+.ev{font-size:12.5px;line-height:1.15}
+.ev .t{color:#c2255c;font-weight:bold}
+.icons{position:absolute;left:0;right:0;bottom:1px;text-align:center;font-size:34px;line-height:1.05;letter-spacing:1px}
+#stale{text-align:center;color:#ffb020;font-size:13px;height:16px}
+#fx{position:fixed;left:0;top:0;width:100%;height:100%;pointer-events:none;z-index:5}
+#orb{position:fixed;top:6px;right:46%;font-size:54px;pointer-events:none;z-index:4;display:none;text-shadow:0 0 26px #ffd43b}
+@media (orientation:landscape){
+ #app{flex-direction:row}
+ #side{width:27%;max-width:340px;display:flex;flex-direction:column;padding:12px}
+ #main{flex:1;display:flex;flex-direction:column;min-width:0}
+ #top{flex-direction:column}
+ #wx{text-align:left;margin-top:14px}
+ #fc{justify-content:flex-start}
+ #monthbar{margin-top:auto}
+ #month{font-size:26px}
+ .icons{font-size:30px}
+}
+@media (orientation:portrait){#side,#main{display:contents}}
+</style></head><body>
+<canvas id="fx"></canvas><div id="orb"></div>
+<div id="app">
+ <div id="side">
+  <div id="top">
+   <div><div id="clock">--:--</div><div id="date"></div></div>
+   <div id="wx"><div id="wxtemp">--&deg;</div><div id="wxdesc">Lakefield, MN</div><div id="fc"></div></div>
+  </div>
+  <div id="monthbar"><button class="nav" id="prev">&#8249;</button><div id="month"></div><button class="nav" id="next">&#8250;</button></div>
+ </div>
+ <div id="main"><div id="gridwrap">
+  <div id="dow"><div>SUN</div><div>MON</div><div>TUE</div><div>WED</div><div>THU</div><div>FRI</div><div>SAT</div></div>
+  <div id="grid"></div><div id="stale"></div>
+ </div></div>
+</div>
+<script>
+var ICS_URL='https://calendar.google.com/calendar/ical/9228242714ba2760b3c6603911dc6eb4d09df93fd50a319807c1bd7d21299866%40group.calendar.google.com/public/basic.ics';
+var SEED="BEGIN:VCALENDAR\nPRODID:-//Google Inc//Google Calendar 70.9054//EN\nVERSION:2.0\nCALSCALE:GREGORIAN\nMETHOD:PUBLISH\nX-WR-CALNAME:BrouwerHouse\nX-WR-TIMEZONE:America/Chicago\nX-WR-CALDESC:Everything Jessica programs us to do :)\nBEGIN:VEVENT\nDTSTART;VALUE=DATE:20261224\nDTEND;VALUE=DATE:20261225\nDTSTAMP:20261222T024459Z\nUID:20l9dc3uu1voiq7gfvvlg2uhtk@google.com\nCREATED:20261222T021503Z\nLAST-MODIFIED:20261222T021503Z\nSEQUENCE:0\nSTATUS:CONFIRMED\nSUMMARY:Grandpa's\nTRANSP:OPAQUE\nEND:VEVENT\nBEGIN:VEVENT\nDTSTART;VALUE=DATE:20270113\nDTEND;VALUE=DATE:20270114\nRRULE:FREQ=WEEKLY;INTERVAL=2;BYDAY=WE\nDTSTAMP:20261222T024459Z\nUID:8o2g6kf18i274u6c2qvojhe9l8@google.com\nCREATED:20261222T022011Z\nDESCRIPTION:Put recycling out Wednesday night for Thursday pickup\\, every o\n ther week.\nLAST-MODIFIED:20261222T022012Z\nSEQUENCE:0\nSTATUS:CONFIRMED\nSUMMARY:Recycling\nTRANSP:OPAQUE\nEND:VEVENT\nBEGIN:VEVENT\nDTSTART;VALUE=DATE:20261224\nDTEND;VALUE=DATE:20261225\nDTSTAMP:20261222T024459Z\nUID:adon73ap2luum0u26128s37eeo@google.com\nCREATED:20261222T021501Z\nLAST-MODIFIED:20261222T022108Z\nSEQUENCE:1\nSTATUS:CONFIRMED\nSUMMARY:Garbage\nTRANSP:OPAQUE\nEND:VEVENT\nBEGIN:VEVENT\nDTSTART;VALUE=DATE:20270107\nDTEND;VALUE=DATE:20270108\nRRULE:FREQ=WEEKLY;BYDAY=TH\nDTSTAMP:20261222T024459Z\nUID:himt6vs3ct4aadgotiq20qq3v8@google.com\nCREATED:20261222T022008Z\nDESCRIPTION:Jessica's grandpa's every Thursday unless he says otherwise.\nLAST-MODIFIED:20261222T022009Z\nSEQUENCE:0\nSTATUS:CONFIRMED\nSUMMARY:Grandpa's\nTRANSP:OPAQUE\nEND:VEVENT\nBEGIN:VEVENT\nDTSTART:20261222T200000Z\nDTEND:20261222T210000Z\nDTSTAMP:20261222T024459Z\nUID:ps44qijcqa4qd7enskvtijvsqg@google.com\nCREATED:20261222T021500Z\nLAST-MODIFIED:20261222T021500Z\nSEQUENCE:0\nSTATUS:CONFIRMED\nSUMMARY:Mary\nTRANSP:OPAQUE\nEND:VEVENT\nBEGIN:VEVENT\nDTSTART;VALUE=DATE:20261225\nDTEND;VALUE=DATE:20261226\nDTSTAMP:20261222T024459Z\nUID:evs74hep0ns5b67576kjfs61vk@google.com\nCREATED:20261222T021503Z\nLAST-MODIFIED:20261222T021504Z\nSEQUENCE:0\nSTATUS:CONFIRMED\nSUMMARY:Merry Christmas\nTRANSP:OPAQUE\nEND:VEVENT\nBEGIN:VEVENT\nDTSTART:20261215T183000Z\nDTEND:20261216T023000Z\nDTSTAMP:20261222T024459Z\nUID:07g6ig90bo4g8sdp8umuksmpjs@google.com\nCREATED:20261222T021450Z\nLAST-MODIFIED:20261222T021450Z\nSEQUENCE:0\nSTATUS:CONFIRMED\nSUMMARY:Jessica work\nTRANSP:OPAQUE\nEND:VEVENT\nBEGIN:VEVENT\nDTSTART;VALUE=DATE:20261228\nDTEND;VALUE=DATE:20261229\nDTSTAMP:20261222T024459Z\nUID:1d5ivi7ftiubfuc4k68qhnt2q0@google.com\nCREATED:20261222T021508Z\nLAST-MODIFIED:20261222T021508Z\nSEQUENCE:0\nSTATUS:CONFIRMED\nSUMMARY:OFF\nTRANSP:OPAQUE\nEND:VEVENT\nBEGIN:VEVENT\nDTSTART:20261214T183000Z\nDTEND:20261215T023000Z\nDTSTAMP:20261222T024459Z\nUID:eujpee8agrr22813l36qjvadu0@google.com\nCREATED:20261222T021449Z\nLAST-MODIFIED:20261222T021449Z\nSEQUENCE:0\nSTATUS:CONFIRMED\nSUMMARY:Jessica work\nTRANSP:OPAQUE\nEND:VEVENT\nBEGIN:VEVENT\nDTSTART;VALUE=DATE:20261227\nDTEND;VALUE=DATE:20261228\nDTSTAMP:20261222T024459Z\nUID:grvgtbjmt627vqumf405opq63c@google.com\nCREATED:20261222T021507Z\nLAST-MODIFIED:20261222T021507Z\nSEQUENCE:0\nSTATUS:CONFIRMED\nSUMMARY:Best Buy +\nTRANSP:OPAQUE\nEND:VEVENT\nBEGIN:VEVENT\nDTSTART;VALUE=DATE:20261226\nDTEND;VALUE=DATE:20261227\nDTSTAMP:20261222T024459Z\nUID:j0fkuc1l1srgro8alfr8epdg0g@google.com\nCREATED:20261222T021506Z\nLAST-MODIFIED:20261222T021506Z\nSEQUENCE:0\nSTATUS:CONFIRMED\nSUMMARY:Christmas @ Mom & Dad's\nTRANSP:OPAQUE\nEND:VEVENT\nBEGIN:VEVENT\nDTSTART:20261210T010000Z\nDTEND:20261210T020000Z\nDTSTAMP:20261222T024459Z\nUID:jflejs5i1poihcme2pilqc5sbg@google.com\nCREATED:20261222T021445Z\nLAST-MODIFIED:20261222T021445Z\nSEQUENCE:0\nSTATUS:CONFIRMED\nSUMMARY:Church\nTRANSP:OPAQUE\nEND:VEVENT\nBEGIN:VEVENT\nDTSTART;VALUE=DATE:20261210\nDTEND;VALUE=DATE:20261211\nDTSTAMP:20261222T024459Z\nUID:15r014tphi8utsvkmd3ikviqpc@google.com\nCREATED:20261222T021447Z\nLAST-MODIFIED:20261222T021447Z\nSEQUENCE:0\nSTATUS:CONFIRMED\nSUMMARY:Grandpa's\nTRANSP:OPAQUE\nEND:VEVENT\nBEGIN:VEVENT\nDTSTART:20261203T010000Z\nDTEND:20261203T020000Z\nDTSTAMP:20261222T024459Z\nUID:sad7uc3bjtt3n16ilrd88ifm00@google.com\nCREATED:20261222T021436Z\nLAST-MODIFIED:20261222T021436Z\nSEQUENCE:0\nSTATUS:CONFIRMED\nSUMMARY:Church\nTRANSP:OPAQUE\nEND:VEVENT\nBEGIN:VEVENT\nDTSTART;VALUE=DATE:20261218\nDTEND;VALUE=DATE:20261219\nDTSTAMP:20261222T024459Z\nUID:virvlg0o7g2grk8c13rj4muelg@google.com\nCREATED:20261222T021456Z\nLAST-MODIFIED:20261222T021456Z\nSEQUENCE:0\nSTATUS:CONFIRMED\nSUMMARY:Nate & Nikki\nTRANSP:OPAQUE\nEND:VEVENT\nBEGIN:VEVENT\nDTSTART;VALUE=DATE:20261230\nDTEND;VALUE=DATE:20261231\nDTSTAMP:20261222T024459Z\nUID:mtgtjh59htgfaa2a7k71fqupjg@google.com\nCREATED:20261222T021511Z\nLAST-MODIFIED:20261222T021511Z\nSEQUENCE:0\nSTATUS:CONFIRMED\nSUMMARY:OFF\nTRANSP:OPAQUE\nEND:VEVENT\nBEGIN:VEVENT\nDTSTART;VALUE=DATE:20261203\nDTEND;VALUE=DATE:20261204\nDTSTAMP:20261222T024459Z\nUID:4p74vod9cqnigd5g5pj98ca7ak@google.com\nCREATED:20261222T021439Z\nLAST-MODIFIED:20261222T021439Z\nSEQUENCE:0\nSTATUS:CONFIRMED\nSUMMARY:Michael's B-day\nTRANSP:OPAQUE\nEND:VEVENT\nBEGIN:VEVENT\nDTSTART:20261201T140000Z\nDTEND:20261201T210000Z\nDTSTAMP:20261222T024459Z\nUID:p7des4lv2sfpcihk0il7p9h53c@google.com\nCREATED:20261222T021434Z\nLAST-MODIFIED:20261222T021434Z\nSEQUENCE:0\nSTATUS:CONFIRMED\nSUMMARY:Jessica work\nTRANSP:OPAQUE\nEND:VEVENT\nBEGIN:VEVENT\nDTSTART;VALUE=DATE:20261202\nDTEND;VALUE=DATE:20261203\nDTSTAMP:20261222T024459Z\nUID:afc5lcgmen9ofao3nu9gb2dfc4@google.com\nCREATED:20261222T021436Z\nLAST-MODIFIED:20261222T021437Z\nSEQUENCE:0\nSTATUS:CONFIRMED\nSUMMARY:Recycling\nTRANSP:OPAQUE\nEND:VEVENT\nBEGIN:VEVENT\nDTSTART;VALUE=DATE:20270101\nDTEND;VALUE=DATE:20270102\nDTSTAMP:20261222T024459Z\nUID:5h721h2n015rd4nfjc1vlhi444@google.com\nCREATED:20261222T021519Z\nLAST-MODIFIED:20261222T021519Z\nSEQUENCE:0\nSTATUS:CONFIRMED\nSUMMARY:Happy New Year\nTRANSP:OPAQUE\nEND:VEVENT\nBEGIN:VEVENT\nDTSTART;VALUE=DATE:20261204\nDTEND;VALUE=DATE:20261205\nDTSTAMP:20261222T024459Z\nUID:3qb1su87e951c9ruti572lu9e4@google.com\nCREATED:20261222T021441Z\nLAST-MODIFIED:20261222T021441Z\nSEQUENCE:0\nSTATUS:CONFIRMED\nSUMMARY:Nate & Nikki\nTRANSP:OPAQUE\nEND:VEVENT\nBEGIN:VEVENT\nDTSTART;VALUE=DATE:20261203\nDTEND;VALUE=DATE:20261204\nDTSTAMP:20261222T024459Z\nUID:47huk05sr370mh2el4c8m1nk5k@google.com\nCREATED:20261222T021440Z\nLAST-MODIFIED:20261222T021440Z\nSEQUENCE:0\nSTATUS:CONFIRMED\nSUMMARY:Grandpa's\nTRANSP:OPAQUE\nEND:VEVENT\nBEGIN:VEVENT\nDTSTART:20261224T220000Z\nDTEND:20261224T230000Z\nDTSTAMP:20261222T024459Z\nUID:4n4mkuq7ud4jqol4m6tvhne214@google.com\nCREATED:20261222T021502Z\nLAST-MODIFIED:20261222T021502Z\nSEQUENCE:0\nSTATUS:CONFIRMED\nSUMMARY:Christmas Service\nTRANSP:OPAQUE\nEND:VEVENT\nBEGIN:VEVENT\nDTSTART:20261221T183000Z\nDTEND:20261222T023000Z\nDTSTAMP:20261222T024459Z\nUID:02v250nd9khqqgvjsi5lk40k24@google.com\nCREATED:20261222T021459Z\nLAST-MODIFIED:20261222T021459Z\nSEQUENCE:0\nSTATUS:CONFIRMED\nSUMMARY:Jessica work\nTRANSP:OPAQUE\nEND:VEVENT\nBEGIN:VEVENT\nDTSTART;VALUE=DATE:20261231\nDTEND;VALUE=DATE:20270101\nDTSTAMP:20261222T024459Z\nUID:dqr7266lcrs7mjpff1sq2ts3a4@google.com\nCREATED:20261222T021512Z\nLAST-MODIFIED:20261222T022109Z\nSEQUENCE:1\nSTATUS:CONFIRMED\nSUMMARY:Garbage\nTRANSP:OPAQUE\nEND:VEVENT\nBEGIN:VEVENT\nDTSTART;VALUE=DATE:20261212\nDTEND;VALUE=DATE:20261213\nDTSTAMP:20261222T024459Z\nUID:6flvbt0bh39jsmrejsbaojsuo0@google.com\nCREATED:20261222T021448Z\nLAST-MODIFIED:20261222T021448Z\nSEQUENCE:0\nSTATUS:CONFIRMED\nSUMMARY:10:15 Steak 6p\nTRANSP:OPAQUE\nEND:VEVENT\nBEGIN:VEVENT\nDTSTART:20270101T180000Z\nDTEND:20270101T183000Z\nDTSTAMP:20261222T024459Z\nUID:vq8m37aj81olb4vp8sc7if8g24@google.com\nCREATED:20261222T021518Z\nLAST-MODIFIED:20261222T021518Z\nSEQUENCE:0\nSTATUS:CONFIRMED\nSUMMARY:Christmas @ Missy's\nTRANSP:OPAQUE\nEND:VEVENT\nBEGIN:VEVENT\nDTSTART;VALUE=DATE:20270107\nDTEND;VALUE=DATE:20270108\nRRULE:FREQ=WEEKLY;BYDAY=TH\nDTSTAMP:20261222T024459Z\nUID:7i8ieq9u4d1nam2v9a4cgtgp70@google.com\nCREATED:20261222T022010Z\nDESCRIPTION:Put garbage out Thursday night for Friday pickup.\nLAST-MODIFIED:20261222T022010Z\nSEQUENCE:0\nSTATUS:CONFIRMED\nSUMMARY:Garbage\nTRANSP:OPAQUE\nEND:VEVENT\nBEGIN:VEVENT\nDTSTART;VALUE=DATE:20261216\nDTEND;VALUE=DATE:20261217\nDTSTAMP:20261222T024459Z\nUID:8jck54tmfqfi7adum1l5q3rjp4@google.com\nCREATED:20261222T021453Z\nLAST-MODIFIED:20261222T021454Z\nSEQUENCE:0\nSTATUS:CONFIRMED\nSUMMARY:Recycling\nTRANSP:OPAQUE\nEND:VEVENT\nBEGIN:VEVENT\nDTSTART:20261225T150000Z\nDTEND:20261225T160000Z\nDTSTAMP:20261222T024459Z\nUID:q6ljtpi0maneamagec8qoa62ls@google.com\nCREATED:20261222T021505Z\nLAST-MODIFIED:20261222T021505Z\nSEQUENCE:0\nSTATUS:CONFIRMED\nSUMMARY:Church\nTRANSP:OPAQUE\nEND:VEVENT\nBEGIN:VEVENT\nDTSTART;VALUE=DATE:20261231\nDTEND;VALUE=DATE:20270101\nDTSTAMP:20261222T024459Z\nUID:d61armhekktclmba9ock231l5g@google.com\nCREATED:20261222T021516Z\nLAST-MODIFIED:20261222T021516Z\nSEQUENCE:0\nSTATUS:CONFIRMED\nSUMMARY:Grandpa's\nTRANSP:OPAQUE\nEND:VEVENT\nBEGIN:VEVENT\nDTSTART;VALUE=DATE:20261230\nDTEND;VALUE=DATE:20261231\nDTSTAMP:20261222T024459Z\nUID:4vckv35nknf10868mrtdt08pp8@google.com\nCREATED:20261222T021513Z\nLAST-MODIFIED:20261222T021513Z\nSEQUENCE:0\nSTATUS:CONFIRMED\nSUMMARY:Recycling\nTRANSP:OPAQUE\nEND:VEVENT\nBEGIN:VEVENT\nDTSTART;VALUE=DATE:20261203\nDTEND;VALUE=DATE:20261204\nDTSTAMP:20261222T024459Z\nUID:imqf68h7137i6hq0blcaeg597g@google.com\nCREATED:20261222T021438Z\nLAST-MODIFIED:20261222T021438Z\nSEQUENCE:0\nSTATUS:CONFIRMED\nSUMMARY:Garbage\nTRANSP:OPAQUE\nEND:VEVENT\nBEGIN:VEVENT\nDTSTART;VALUE=DATE:20270101\nDTEND;VALUE=DATE:20270102\nDTSTAMP:20261222T024459Z\nUID:i4qs5m4geb141assidah9svk38@google.com\nCREATED:20261222T021517Z\nLAST-MODIFIED:20261222T021517Z\nSEQUENCE:0\nSTATUS:CONFIRMED\nSUMMARY:OFF\nTRANSP:OPAQUE\nEND:VEVENT\nBEGIN:VEVENT\nDTSTART;VALUE=DATE:20270108\nDTEND;VALUE=DATE:20270109\nDTSTAMP:20261222T024459Z\nUID:64sbrpcit1bmtko7v8dmdlqp0g@google.com\nCREATED:20261222T021520Z\nLAST-MODIFIED:20261222T021520Z\nSEQUENCE:0\nSTATUS:CONFIRMED\nSUMMARY:Nate & Nikki\nTRANSP:OPAQUE\nEND:VEVENT\nBEGIN:VEVENT\nDTSTART;VALUE=DATE:20261228\nDTEND;VALUE=DATE:20261229\nDTSTAMP:20261222T024459Z\nUID:ucf1mid70b152sphbk6dvagu1o@google.com\nCREATED:20261222T021509Z\nLAST-MODIFIED:20261222T021509Z\nSEQUENCE:0\nSTATUS:CONFIRMED\nSUMMARY:Happy 21st Anniversary\nTRANSP:OPAQUE\nEND:VEVENT\nBEGIN:VEVENT\nDTSTART;VALUE=DATE:20261217\nDTEND;VALUE=DATE:20261218\nDTSTAMP:20261222T024459Z\nUID:4vpto2ec5omm94pnda1r04p52s@google.com\nCREATED:20261222T021454Z\nLAST-MODIFIED:20261222T021454Z\nSEQUENCE:0\nSTATUS:CONFIRMED\nSUMMARY:Garbage\nTRANSP:OPAQUE\nEND:VEVENT\nBEGIN:VEVENT\nDTSTART;VALUE=DATE:20261215\nDTEND;VALUE=DATE:20261216\nDTSTAMP:20261222T024459Z\nUID:j81q61dnb6m1efa1m92d29ku9c@google.com\nCREATED:20261222T021450Z\nLAST-MODIFIED:20261222T021450Z\nSEQUENCE:0\nSTATUS:CONFIRMED\nSUMMARY:Labs\nTRANSP:OPAQUE\nEND:VEVENT\nBEGIN:VEVENT\nDTSTART;VALUE=DATE:20261229\nDTEND;VALUE=DATE:20261230\nDTSTAMP:20261222T024459Z\nUID:51pnea0j4q8gtr3fq5qo74iums@google.com\nCREATED:20261222T021510Z\nLAST-MODIFIED:20261222T021510Z\nSEQUENCE:0\nSTATUS:CONFIRMED\nSUMMARY:OFF\nTRANSP:OPAQUE\nEND:VEVENT\nBEGIN:VEVENT\nDTSTART:20261216T183000Z\nDTEND:20261216T223000Z\nDTSTAMP:20261222T024459Z\nUID:qii46a2ec37ho7cdrsqo1q8kso@google.com\nCREATED:20261222T021451Z\nLAST-MODIFIED:20261222T021451Z\nSEQUENCE:0\nSTATUS:CONFIRMED\nSUMMARY:Jessica work\nTRANSP:OPAQUE\nEND:VEVENT\nBEGIN:VEVENT\nDTSTART:20261219T160000Z\nDTEND:20261219T170000Z\nDTSTAMP:20261222T024459Z\nUID:1i0f9qs093sh64vh0ed5tm41fk@google.com\nCREATED:20261222T021457Z\nLAST-MODIFIED:20261222T021457Z\nSEQUENCE:0\nSTATUS:CONFIRMED\nSUMMARY:Cats\nTRANSP:OPAQUE\nEND:VEVENT\nBEGIN:VEVENT\nDTSTART;VALUE=DATE:20261231\nDTEND;VALUE=DATE:20270101\nDTSTAMP:20261222T024459Z\nUID:ci5mcfv60d2bqknmu6pnn40qak@google.com\nCREATED:20261222T021514Z\nLAST-MODIFIED:20261222T021514Z\nSEQUENCE:0\nSTATUS:CONFIRMED\nSUMMARY:OFF\nTRANSP:OPAQUE\nEND:VEVENT\nBEGIN:VEVENT\nDTSTART;VALUE=DATE:20261220\nDTEND;VALUE=DATE:20261221\nDTSTAMP:20261222T024459Z\nUID:7sh726hhk4un3t435ev8f5k2kc@google.com\nCREATED:20261222T021458Z\nLAST-MODIFIED:20261222T021458Z\nSEQUENCE:0\nSTATUS:CONFIRMED\nSUMMARY:Pizza Ranch\nTRANSP:OPAQUE\nEND:VEVENT\nBEGIN:VEVENT\nDTSTART;VALUE=DATE:20261217\nDTEND;VALUE=DATE:20261218\nDTSTAMP:20261222T024459Z\nUID:65955uau8e730sf2dijh12p680@google.com\nCREATED:20261222T021455Z\nLAST-MODIFIED:20261222T021455Z\nSEQUENCE:0\nSTATUS:CONFIRMED\nSUMMARY:Grandpa's\nTRANSP:OPAQUE\nEND:VEVENT\nBEGIN:VEVENT\nDTSTART:20261207T183000Z\nDTEND:20261208T023000Z\nDTSTAMP:20261222T024459Z\nUID:fuktbbtraa9blp5215mpe8rues@google.com\nCREATED:20261222T021442Z\nLAST-MODIFIED:20261222T021442Z\nSEQUENCE:0\nSTATUS:CONFIRMED\nSUMMARY:Jessica work\nTRANSP:OPAQUE\nEND:VEVENT\nBEGIN:VEVENT\nDTSTART;VALUE=DATE:20261231\nDTEND;VALUE=DATE:20270101\nDTSTAMP:20261222T024459Z\nUID:3se4doaf8ldsuv25nkfirvilfo@google.com\nCREATED:20261222T021515Z\nLAST-MODIFIED:20261222T021515Z\nSEQUENCE:0\nSTATUS:CONFIRMED\nSUMMARY:New Year's Eve\nTRANSP:OPAQUE\nEND:VEVENT\nBEGIN:VEVENT\nDTSTART:20261208T200000Z\nDTEND:20261208T210000Z\nDTSTAMP:20261222T024459Z\nUID:3i70i2sdio5u34vsst6ha9s5fg@google.com\nCREATED:20261222T021444Z\nLAST-MODIFIED:20261222T021444Z\nSEQUENCE:0\nSTATUS:CONFIRMED\nSUMMARY:Mary\nTRANSP:OPAQUE\nEND:VEVENT\nBEGIN:VEVENT\nDTSTART:20261217T003000Z\nDTEND:20261217T013000Z\nDTSTAMP:20261222T024459Z\nUID:th6ovpaig31l676ul5d3rh63eg@google.com\nCREATED:20261222T021452Z\nLAST-MODIFIED:20261222T021453Z\nSEQUENCE:0\nSTATUS:CONFIRMED\nSUMMARY:ILS Christmas\nTRANSP:OPAQUE\nEND:VEVENT\nBEGIN:VEVENT\nDTSTART:20261201T220000Z\nDTEND:20261201T230000Z\nDTSTAMP:20261222T024459Z\nUID:chale216ih7qfdfhpsqb3kqe8g@google.com\nCREATED:20261222T021435Z\nLAST-MODIFIED:20261222T021435Z\nSEQUENCE:0\nSTATUS:CONFIRMED\nSUMMARY:Give Blood\nTRANSP:OPAQUE\nEND:VEVENT\nBEGIN:VEVENT\nDTSTART;VALUE=DATE:20261225\nDTEND;VALUE=DATE:20261226\nDTSTAMP:20261222T024459Z\nUID:203ostue5kkdmpob0p2dmedluo@google.com\nCREATED:20261222T021504Z\nLAST-MODIFIED:20261222T021504Z\nSEQUENCE:0\nSTATUS:CONFIRMED\nSUMMARY:Jen & Steve's\nTRANSP:OPAQUE\nEND:VEVENT\nBEGIN:VEVENT\nDTSTART;VALUE=DATE:20261208\nDTEND;VALUE=DATE:20261209\nDTSTAMP:20261222T024459Z\nUID:shom1f7gg95v7efm727paenqmk@google.com\nCREATED:20261222T021443Z\nLAST-MODIFIED:20261222T021443Z\nSEQUENCE:0\nSTATUS:CONFIRMED\nSUMMARY:Jess B-day\nTRANSP:OPAQUE\nEND:VEVENT\nBEGIN:VEVENT\nDTSTART;VALUE=DATE:20261210\nDTEND;VALUE=DATE:20261211\nDTSTAMP:20261222T024459Z\nUID:fqlrq0vteg1vqr68nhkpfm7alg@google.com\nCREATED:20261222T021446Z\nLAST-MODIFIED:20261222T021446Z\nSEQUENCE:0\nSTATUS:CONFIRMED\nSUMMARY:Garbage\nTRANSP:OPAQUE\nEND:VEVENT\nEND:VCALENDAR\n";
+var events=[],viewY=null,viewM=null,idleTimer=null,stale=false;
+
+/* ---- America/Chicago time, forced (never tablet local tz) ---- */
+function nthSunday(y,m,n){var d=new Date(Date.UTC(y,m,1));var off=(7-d.getUTCDay())%7;return 1+off+(n-1)*7;}
+function chicagoOffsetH(utcMs){ /* hours behind UTC: 5 DST, 6 standard */
+ var y=new Date(utcMs).getUTCFullYear();
+ var dstStart=Date.UTC(y,2,nthSunday(y,2,2),8,0); /* 2am CST = 08:00Z */
+ var dstEnd=Date.UTC(y,10,nthSunday(y,10,1),7,0); /* 2am CDT = 07:00Z */
+ return (utcMs>=dstStart&&utcMs<dstEnd)?5:6;
+}
+function chicagoNow(){var ms=Date.now();var d=new Date(ms-chicagoOffsetH(ms)*3600000);
+ return {y:d.getUTCFullYear(),m:d.getUTCMonth(),d:d.getUTCDate(),h:d.getUTCHours(),min:d.getUTCMinutes(),dow:d.getUTCDay()};}
+function pad(n){return (n<10?'0':'')+n;}
+function key(y,m,d){return y+'-'+pad(m+1)+'-'+pad(d);}
+
+/* ---- ICS parsing ---- */
+function parseICS(text){
+ var lines=text.replace(/\r\n[ \t]/g,'').replace(/\n[ \t]/g,'').split(/\r?\n/);
+ var evs=[],cur=null,i,line,idx,name,params,val;
+ for(i=0;i<lines.length;i++){line=lines[i];
+  if(line==='BEGIN:VEVENT'){cur={ex:{}};continue;}
+  if(line==='END:VEVENT'){if(cur&&cur.start)evs.push(cur);cur=null;continue;}
+  if(!cur)continue;
+  idx=line.indexOf(':');if(idx<0)continue;
+  name=line.substring(0,idx);val=line.substring(idx+1);
+  params=name;name=name.split(';')[0];
+  if(name==='SUMMARY')cur.title=val.replace(/\\,/g,',').replace(/\\n/g,' ').replace(/\\\\/g,'\\');
+  else if(name==='DTSTART')cur.start=parseDT(val,params);
+  else if(name==='RRULE')cur.rrule=val;
+  else if(name==='EXDATE'){var p=val.split(',');for(var j=0;j<p.length;j++){var e=parseDT(p[j],params);if(e)cur.ex[key(e.y,e.m,e.d)]=1;}}
+ }
+ return evs;
+}
+function parseDT(v,params){
+ var m=v.match(/^(\d{4})(\d{2})(\d{2})(?:T(\d{2})(\d{2})(\d{2})?(Z)?)?/);
+ if(!m)return null;
+ var o={y:+m[1],m:+m[2]-1,d:+m[3],h:m[4]?+m[4]:null,min:m[5]?+m[5]:0};
+ if(m[7]==='Z'&&o.h!==null){ /* UTC -> Chicago wall */
+  var ms=Date.UTC(o.y,o.m,o.d,o.h,o.min);var d=new Date(ms-chicagoOffsetH(ms)*3600000);
+  o={y:d.getUTCFullYear(),m:d.getUTCMonth(),d:d.getUTCDate(),h:d.getUTCHours(),min:d.getUTCMinutes()};
+ }
+ return o;
+}
+var DOWMAP={SU:0,MO:1,TU:2,WE:3,TH:4,FR:5,SA:6};
+function expand(evs,fromMs,toMs){ /* returns {dateKey:[{title,time}]} */
+ var out={};
+ function add(y,m,d,title,time){var k=key(y,m,d);if(!out[k])out[k]=[];out[k].push({title:title,time:time});}
+ for(var i=0;i<evs.length;i++){var e=evs[i],s=e.start;
+  var time=(s.h===null)?'':fmtTime(s.h,s.min);
+  if(!e.rrule){add(s.y,s.m,s.d,e.title,time);continue;}
+  var parts={},pp=e.rrule.split(';'),j;
+  for(j=0;j<pp.length;j++){var kv=pp[j].split('=');parts[kv[0]]=kv[1];}
+  var interval=parseInt(parts.INTERVAL||'1',10),count=parts.COUNT?parseInt(parts.COUNT,10):9999;
+  var until=null;if(parts.UNTIL){var u=parseDT(parts.UNTIL,'');if(u)until=Date.UTC(u.y,u.m,u.d);}
+  var days=null;
+  if(parts.BYDAY){days={};var bd=parts.BYDAY.split(',');for(j=0;j<bd.length;j++)days[DOWMAP[bd[j].slice(-2)]]=1;}
+  var startMs=Date.UTC(s.y,s.m,s.d),made=0;
+  if((parts.FREQ||'')==='WEEKLY'){
+   /* week containing start, Sunday-based */
+   var sdow=new Date(startMs).getUTCDay();
+   var week0=startMs-sdow*86400000;
+   for(var w=0;w<260&&made<count;w+=interval){
+    for(var dd=0;dd<7;dd++){
+     if(days&&!days[dd])continue;
+     if(!days&&dd!==sdow)continue;
+     var ms=week0+(w*7+dd)*86400000;
+     if(ms<startMs)continue;
+     if(until&&ms>until)continue;
+     if(ms>toMs){w=999;break;}
+     made++;
+     if(ms<fromMs)continue;
+     var dt=new Date(ms),k=key(dt.getUTCFullYear(),dt.getUTCMonth(),dt.getUTCDate());
+     if(e.ex[k])continue;
+     add(dt.getUTCFullYear(),dt.getUTCMonth(),dt.getUTCDate(),e.title,time);
+    }
+   }
+  }else if((parts.FREQ||'')==='YEARLY'){
+   for(var yy=s.y;yy<s.y+10&&made<count;yy+=interval){made++;
+    var ms2=Date.UTC(yy,s.m,s.d);if(until&&ms2>until)continue;
+    if(ms2>=fromMs&&ms2<=toMs&&!e.ex[key(yy,s.m,s.d)])add(yy,s.m,s.d,e.title,time);}
+  }else{add(s.y,s.m,s.d,e.title,time);}
+ }
+ return out;
+}
+function fmtTime(h,min){var ap=h>=12?'p':'a';var hh=h%12;if(hh===0)hh=12;return hh+(min?':'+pad(min):'')+ap;}
+
+/* ---- icons ---- */
+var ICONS=[[/garbage/i,'\uD83D\uDDD1\uFE0F'],[/recycling/i,'\u267B\uFE0F'],[/church|service/i,'\u26EA'],
+ [/grandpa/i,'\uD83D\uDC74'],[/cat/i,'\uD83D\uDC31'],[/b-?day|birthday/i,'\uD83C\uDF82'],
+ [/anniversary/i,'\uD83D\uDC8D'],[/christmas/i,'\uD83C\uDF84'],[/^off$/i,'\uD83C\uDFE0'],
+ [/jessica work|work/i,'\uD83D\uDCBC'],[/labs/i,'\uD83E\uDDEA'],[/pizza/i,'\uD83C\uDF55'],
+ [/best buy/i,'\uD83D\uDED2'],[/steak/i,'\uD83E\uDD69'],[/give blood|blood/i,'\uD83E\uDE78'],
+ [/new year/i,'\uD83C\uDF89'],[/mary/i,'\uD83D\uDC69']];
+function iconsFor(title){var s='';for(var i=0;i<ICONS.length;i++)if(ICONS[i][0].test(title))s+=ICONS[i][1];return s;}
+
+/* ---- render ---- */
+var MONTHS=['January','February','March','April','May','June','July','August','September','October','November','December'];
+var DAYS=['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
+function render(){
+ var now=chicagoNow();
+ if(viewY===null){viewY=now.y;viewM=now.m;}
+ var h12=now.h%12;if(h12===0)h12=12;
+ document.getElementById('clock').innerHTML=h12+':'+pad(now.min)+' <small>'+(now.h>=12?'PM':'AM')+'</small>';
+ document.getElementById('date').innerHTML=DAYS[now.dow]+', '+MONTHS[now.m]+' '+now.d;
+ document.getElementById('month').innerHTML=MONTHS[viewM]+' '+viewY;
+ var first=Date.UTC(viewY,viewM,1),startDow=new Date(first).getUTCDay();
+ var gridStart=first-startDow*86400000;
+ var byDay=expand(events,gridStart,gridStart+42*86400000);
+ var html='',todayK=key(now.y,now.m,now.d);
+ for(var i=0;i<42;i++){
+  var dt=new Date(gridStart+i*86400000);
+  var y=dt.getUTCFullYear(),m=dt.getUTCMonth(),d=dt.getUTCDate(),k=key(y,m,d);
+  var list=byDay[k]||[],evHtml='',ic='';
+  for(var j=0;j<list.length&&j<4;j++){
+   evHtml+='<div class="ev">'+(list[j].time?'<span class="t">'+list[j].time+'</span> ':'')+esc(list[j].title)+'</div>';
+   ic+=iconsFor(list[j].title);
+  }
+  html+='<div class="cell'+(m!==viewM?' out':'')+(k===todayK?' today':'')+'"><div class="dnum">'+d+'</div>'+evHtml+(ic?'<div class="icons">'+ic+'</div>':'')+'</div>';
+ }
+ document.getElementById('grid').innerHTML=html;
+ document.getElementById('stale').innerHTML=stale?'Showing the last saved copy of the calendar.':'';
+}
+function esc(s){return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;');}
+function nav(delta){viewM+=delta;if(viewM<0){viewM=11;viewY--;}if(viewM>11){viewM=0;viewY++;}
+ render();clearTimeout(idleTimer);idleTimer=setTimeout(function(){var n=chicagoNow();viewY=n.y;viewM=n.m;render();},60000);}
+document.getElementById('prev').onclick=function(){nav(-1);};
+document.getElementById('next').onclick=function(){nav(1);};
+
+/* ---- fetch with proxy fallbacks ---- */
+function xhr(url,cb){
+ var x=new XMLHttpRequest();x.open('GET',url,true);x.timeout=20000;
+ x.onreadystatechange=function(){if(x.readyState===4)cb(x.status===200?x.responseText:null);};
+ x.onerror=function(){cb(null);};x.ontimeout=function(){cb(null);};
+ try{x.send();}catch(e){cb(null);}
+}
+function loadCalendar(){
+ var enc=encodeURIComponent(ICS_URL);
+ var urls=[ICS_URL,
+  'https://api.allorigins.win/raw?url='+enc,
+  'https://api.codetabs.com/v1/proxy?quest='+ICS_URL,
+  'https://api.allorigins.win/get?url='+enc];
+ var i=0;
+ function tryNext(){
+  if(i>=urls.length){useFallback();return;}
+  xhr(urls[i++],function(t){
+   if(t&&t.indexOf('BEGIN:VCALENDAR')<0){try{var j=JSON.parse(t);t=j.contents||null;}catch(e){t=null;}}
+   if(t&&t.indexOf('BEGIN:VCALENDAR')>=0){
+    events=parseICS(t);stale=false;
+    try{localStorage.setItem('brouwerICS',t);}catch(e){}
+    render();
+   }else tryNext();
+  });
+ }
+ tryNext();
+}
+function useFallback(){
+ var t=null;try{t=localStorage.getItem('brouwerICS');}catch(e){}
+ events=parseICS(t||SEED);stale=true;render();
+}
+
+/* ---- weather: Lakefield, MN 43.67746,-95.17166 ---- */
+var wxMode='cloud';
+function wxIcon(c,isDay){
+ if(c===0||c===1)return isDay?'\u2600\uFE0F':'\uD83C\uDF19';
+ if(c===2)return '\u26C5';if(c===3)return '\u2601\uFE0F';
+ if(c===45||c===48)return '\uD83C\uDF2B\uFE0F';
+ if(c>=51&&c<=67||c>=80&&c<=82)return '\uD83C\uDF27\uFE0F';
+ if(c>=71&&c<=77||c===85||c===86)return '\uD83C\uDF28\uFE0F';
+ if(c>=95)return '\u26C8\uFE0F';
+ return '\u2601\uFE0F';
+}
+function wxText(c){
+ if(c===0)return'Clear';if(c===1)return'Mostly clear';if(c===2)return'Partly cloudy';if(c===3)return'Cloudy';
+ if(c===45||c===48)return'Foggy';if(c>=51&&c<=57)return'Drizzle';if(c>=61&&c<=67)return'Rain';
+ if(c>=71&&c<=77)return'Snow';if(c>=80&&c<=82)return'Showers';if(c===85||c===86)return'Snow showers';
+ if(c>=95)return'Thunderstorm';return'';
+}
+function loadWeather(){
+ var url='https://api.open-meteo.com/v1/forecast?latitude=43.67746&longitude=-95.17166'+
+  '&current=temperature_2m,weather_code,is_day&daily=temperature_2m_max,temperature_2m_min,weather_code'+
+  '&temperature_unit=fahrenheit&timezone=America%2FChicago&forecast_days=4';
+ xhr(url,function(t){
+  if(!t)return;var j;try{j=JSON.parse(t);}catch(e){return;}
+  var c=j.current,d=j.daily;
+  document.getElementById('wxtemp').innerHTML=wxIcon(c.weather_code,c.is_day)+' '+Math.round(c.temperature_2m)+'&deg;';
+  document.getElementById('wxdesc').innerHTML=wxText(c.weather_code)+' &middot; H '+Math.round(d.temperature_2m_max[0])+'&deg; / L '+Math.round(d.temperature_2m_min[0])+'&deg; &middot; Lakefield';
+  var names=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'],fc='';
+  for(var i=1;i<4;i++){var p=d.time[i].split('-');var dow=new Date(Date.UTC(+p[0],+p[1]-1,+p[2])).getUTCDay();
+   fc+='<div>'+names[dow]+'<br><b>'+wxIcon(d.weather_code[i],1)+'</b><br>'+Math.round(d.temperature_2m_max[i])+'&deg;/'+Math.round(d.temperature_2m_min[i])+'&deg;</div>';}
+  document.getElementById('fc').innerHTML=fc;
+  var code=c.weather_code;
+  if(code>=51&&code<=67||code>=80&&code<=82||code>=95)wxMode='rain';
+  else if(code>=71&&code<=77||code===85||code===86)wxMode='snow';
+  else if(code===0||code===1)wxMode=c.is_day?'sun':'moon';
+  else wxMode='cloud';
+  var orb=document.getElementById('orb');
+  if(wxMode==='sun'){orb.innerHTML='\u2600\uFE0F';orb.style.display='block';}
+  else if(wxMode==='moon'){orb.innerHTML='\uD83C\uDF19';orb.style.display='block';}
+  else orb.style.display='none';
+ });
+}
+
+/* ---- lightweight weather overlay ---- */
+var cv=document.getElementById('fx'),ctx=cv.getContext('2d'),parts=[];
+function sizeFx(){cv.width=window.innerWidth;cv.height=window.innerHeight;}
+window.onresize=function(){sizeFx();render();};
+sizeFx();
+for(var pi=0;pi<70;pi++)parts.push({x:Math.random(),y:Math.random(),s:0.5+Math.random(),o:Math.random()*6.28});
+var clouds=[];for(var ci=0;ci<5;ci++)clouds.push({x:Math.random(),y:0.03+Math.random()*0.16,s:0.6+Math.random()});
+function tick(){
+ ctx.clearRect(0,0,cv.width,cv.height);
+ var i,p;
+ if(wxMode==='rain'){ctx.strokeStyle='rgba(140,190,255,0.55)';ctx.lineWidth=2;ctx.beginPath();
+  for(i=0;i<parts.length;i++){p=parts[i];p.y+=0.022*p.s;if(p.y>1){p.y=-0.02;p.x=Math.random();}
+   ctx.moveTo(p.x*cv.width,p.y*cv.height);ctx.lineTo(p.x*cv.width-4,p.y*cv.height+16*p.s);}ctx.stroke();}
+ else if(wxMode==='snow'){ctx.fillStyle='rgba(255,255,255,0.85)';
+  for(i=0;i<parts.length;i++){p=parts[i];p.y+=0.0035*p.s;p.o+=0.02;if(p.y>1){p.y=-0.02;p.x=Math.random();}
+   ctx.beginPath();ctx.arc(p.x*cv.width+Math.sin(p.o)*14,p.y*cv.height,2.6*p.s,0,6.29);ctx.fill();}}
+ else if(wxMode==='cloud'){ctx.font='64px Arial';
+  for(i=0;i<clouds.length;i++){p=clouds[i];p.x+=0.00035*p.s;if(p.x>1.15)p.x=-0.15;
+   ctx.globalAlpha=0.20;ctx.fillText('\u2601\uFE0F',p.x*cv.width,p.y*cv.height);ctx.globalAlpha=1;}}
+ setTimeout(tick,50);
+}
+tick();
+
+/* ---- boot ---- */
+useFallback();stale=false;render(); /* seed shows instantly, no stale flag until fetch fails */
+loadCalendar();loadWeather();
+setInterval(function(){var n=chicagoNow();if(viewY===null||idleTimer===null){}render();},20000);
+setInterval(loadCalendar,15*60*1000);
+setInterval(loadWeather,30*60*1000);
+</script></body></html>
