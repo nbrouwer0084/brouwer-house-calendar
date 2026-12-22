@@ -39,7 +39,7 @@ html,body{height:100%;background:#0b1220;color:#fff;font-family:Arial,Helvetica,
 #radio button{background:#1c2a44;color:#fff;border:none;border-radius:10px;padding:8px 14px;font-size:18px}
 #station{color:#cfe3ff}
 #theme{text-align:center;font-size:23px;font-weight:bold;padding:2px 0;line-height:1.1}
-#themescene{line-height:0}
+#themescene{line-height:0;width:100%}
 #themestrip{display:none}
 #stale{text-align:center;color:#ffb020;font-size:13px;height:16px}
 #fx{position:fixed;left:0;top:0;width:100%;height:100%;pointer-events:none;z-index:5}
@@ -196,7 +196,7 @@ var THEMES=[
 ];
 
 function sceneSVG(m){
- var s='<svg width="150" height="64" viewBox="0 0 150 64" xmlns="http://www.w3.org/2000/svg">';
+ var s='<svg width="100%" height="86" preserveAspectRatio="xMidYMid meet" viewBox="0 0 150 64" xmlns="http://www.w3.org/2000/svg">';
  if(m===11){ /* snowman + snow */
   s+='<ellipse cx="75" cy="60" rx="70" ry="7" fill="#ffffff" opacity="0.9"/>';
   s+='<circle cx="75" cy="46" r="14" fill="#fff"/><circle cx="75" cy="28" r="10" fill="#fff"/>';
@@ -264,12 +264,10 @@ function applyTheme(m){
 
 /* ---- internet radio ---- */
 var STATIONS=[
- {n:'Groove Salad (chill)',u:'https://ice1.somafm.com/groovesalad-128-mp3'},
- {n:'Boot Liquor (country)',u:'https://ice1.somafm.com/bootliquor-128-mp3'},
- {n:'Secret Agent (lounge)',u:'https://ice1.somafm.com/secretagent-128-mp3'},
- {n:'Left Coast 70s',u:'https://ice1.somafm.com/seventies-128-mp3'},
- {n:'Illinois Street Lounge',u:'https://ice1.somafm.com/illstreet-128-mp3'},
- {n:'Drone Zone (ambient)',u:'https://ice1.somafm.com/dronezone-128-mp3'}
+{n:'Radio Paradise (main mix)',u:'https://stream.radioparadise.com/mp3-192'},
+{n:'Radio Paradise Rock',u:'https://stream.radioparadise.com/rock-192'},
+{n:'Radio Paradise Mellow',u:'https://stream.radioparadise.com/mellow-192'},
+{n:'Radio Paradise Global',u:'https://stream.radioparadise.com/global-192'}
 ];
 var stIdx=0,radioOn=false;
 function radioEl(){return document.getElementById('radioaudio');}
