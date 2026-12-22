@@ -591,19 +591,26 @@ function sizeFx(){cv.width=window.innerWidth;cv.height=window.innerHeight;}
 window.onresize=function(){sizeFx();render();};
 sizeFx();
 for(var pi=0;pi<70;pi++)parts.push({x:Math.random(),y:Math.random(),s:0.5+Math.random(),o:Math.random()*6.28});
-var clouds=[];for(var ci=0;ci<5;ci++)clouds.push({x:Math.random(),y:0.03+Math.random()*0.16,s:0.6+Math.random()});
+var clouds=[];for(var ci=0;ci<6;ci++)clouds.push({x:Math.random(),y:0.05+Math.random()*0.85,s:0.7+Math.random()*1.1});
+function drawClouds(alpha){
+ ctx.fillStyle='rgba(255,255,255,'+alpha+')';
+ for(var i=0;i<clouds.length;i++){var p=clouds[i];p.x+=0.00028*p.s;if(p.x>1.25)p.x=-0.25;
+  var cx=p.x*cv.width,cy=p.y*cv.height,r=34*p.s;
+  ctx.beginPath();
+  ctx.arc(cx,cy,r*0.62,0,6.29);ctx.arc(cx+r*0.55,cy+r*0.12,r*0.48,0,6.29);
+  ctx.arc(cx-r*0.55,cy+r*0.14,r*0.44,0,6.29);ctx.arc(cx+r*0.1,cy-r*0.28,r*0.5,0,6.29);
+  ctx.fill();}
+}
 function tick(){
  ctx.clearRect(0,0,cv.width,cv.height);
  var i,p;
- if(wxMode==='rain'){ctx.strokeStyle='rgba(140,190,255,0.55)';ctx.lineWidth=2;ctx.beginPath();
+ if(wxMode==='rain'){drawClouds(0.10);ctx.strokeStyle='rgba(140,190,255,0.30)';ctx.lineWidth=2;ctx.beginPath();
   for(i=0;i<parts.length;i++){p=parts[i];p.y+=0.022*p.s;if(p.y>1){p.y=-0.02;p.x=Math.random();}
    ctx.moveTo(p.x*cv.width,p.y*cv.height);ctx.lineTo(p.x*cv.width-4,p.y*cv.height+16*p.s);}ctx.stroke();}
- else if(wxMode==='snow'){ctx.fillStyle='rgba(255,255,255,0.85)';
+ else if(wxMode==='snow'){drawClouds(0.08);ctx.fillStyle='rgba(255,255,255,0.45)';
   for(i=0;i<parts.length;i++){p=parts[i];p.y+=0.0035*p.s;p.o+=0.02;if(p.y>1){p.y=-0.02;p.x=Math.random();}
-   ctx.beginPath();ctx.arc(p.x*cv.width+Math.sin(p.o)*14,p.y*cv.height,2.6*p.s,0,6.29);ctx.fill();}}
- else if(wxMode==='cloud'){ctx.font='64px Arial';
-  for(i=0;i<clouds.length;i++){p=clouds[i];p.x+=0.00035*p.s;if(p.x>1.15)p.x=-0.15;
-   ctx.globalAlpha=0.20;ctx.fillText('\u2601\uFE0F',p.x*cv.width,p.y*cv.height);ctx.globalAlpha=1;}}
+   ctx.beginPath();ctx.arc(p.x*cv.width+Math.sin(p.o)*14,p.y*cv.height,2.4*p.s,0,6.29);ctx.fill();}}
+ else if(wxMode==='cloud'){drawClouds(0.13);}
  setTimeout(tick,50);
 }
 tick();
