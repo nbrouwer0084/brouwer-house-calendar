@@ -77,6 +77,16 @@ html,body{height:100%;background:#0b1220;color:#fff;font-family:Arial,Helvetica,
  #month{font-size:24px}.nav{height:38px}
  #side{overflow:hidden}
 }
+
+@media (orientation:landscape){
+ #side{padding:8px 12px}
+ #clock{font-size:38px}#clock small{font-size:18px}#date{font-size:17px}
+ #wxtemp{font-size:30px}#wxdesc{font-size:14px}#fc{display:none}
+ #extra{font-size:16px;line-height:1.25}#extra .big{font-size:18px}
+ #notes{font-size:16px}
+ #theme{font-size:18px}#themescene svg{height:30px}
+ #monthbar{margin-top:2px;padding:0 2px}#month{font-size:22px}.nav{height:34px;width:44px;font-size:24px}
+}
 @media (orientation:portrait){#side,#main{display:contents}}
 </style></head><body>
 <canvas id="fx"></canvas><div id="dim"></div><div id="saver"><img id="saverimg"><div id="saverclock"></div></div><div id="dayview"></div><div id="orb"></div>
