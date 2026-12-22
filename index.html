@@ -264,12 +264,13 @@ function applyTheme(m){
 
 /* ---- internet radio ---- */
 var STATIONS=[
+{n:'Christmas FM (holiday music)',u:'https://xmas-node1.zip.wf/live.aac'},
 {n:'Radio Paradise (main mix)',u:'https://stream.radioparadise.com/mp3-192'},
 {n:'Radio Paradise Rock',u:'https://stream.radioparadise.com/rock-192'},
 {n:'Radio Paradise Mellow',u:'https://stream.radioparadise.com/mellow-192'},
 {n:'Radio Paradise Global',u:'https://stream.radioparadise.com/global-192'}
 ];
-var stIdx=0,radioOn=false;
+var stIdx=(new Date().getMonth()===11?0:1),radioOn=false;
 function radioEl(){return document.getElementById('radioaudio');}
 function radioPlay(){
  var a=radioEl();
