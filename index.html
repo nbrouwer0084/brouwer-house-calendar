@@ -22,13 +22,13 @@ html,body{height:100%;background:#0b1220;color:#fff;font-family:Arial,Helvetica,
 #dow,#grid{display:grid;grid-template-columns:repeat(7,1fr);gap:2px}
 #dow div{text-align:center;font-size:14px;font-weight:bold;color:#9fc0ee;padding:3px 0}
 #grid{flex:1;grid-auto-rows:1fr}
-.cell{background:#f4f7fb;color:#16233a;border-radius:4px;padding:3px 4px;position:relative;overflow:hidden;min-height:0}
+.cell{background:#f4f7fb;color:#16233a;border-radius:4px;padding:3px 4px 26px;position:relative;overflow:hidden;min-height:0}
 .cell.out{background:#16233f;color:#7d94b8}
 .cell.today{box-shadow:inset 0 0 0 4px #e03131}
 .dnum{font-size:17px;font-weight:bold}
 .ev{font-size:12.5px;line-height:1.15}
 .ev .t{color:#c2255c;font-weight:bold}
-.icons{position:absolute;left:0;right:0;bottom:1px;text-align:center;font-size:34px;line-height:1.05;letter-spacing:1px}
+.icons{position:absolute;left:0;right:0;bottom:1px;text-align:center;font-size:22px;line-height:1.05;letter-spacing:1px}
 #stale{text-align:center;color:#ffb020;font-size:13px;height:16px}
 #fx{position:fixed;left:0;top:0;width:100%;height:100%;pointer-events:none;z-index:5}
 #orb{position:fixed;top:6px;right:46%;font-size:54px;pointer-events:none;z-index:4;display:none;text-shadow:0 0 26px #ffd43b}
@@ -41,7 +41,7 @@ html,body{height:100%;background:#0b1220;color:#fff;font-family:Arial,Helvetica,
  #fc{justify-content:flex-start}
  #monthbar{margin-top:auto}
  #month{font-size:26px}
- .icons{font-size:30px}
+ .icons{font-size:20px}
 }
 @media (orientation:portrait){#side,#main{display:contents}}
 </style></head><body>
@@ -72,7 +72,14 @@ function chicagoOffsetH(utcMs){ /* hours behind UTC: 5 DST, 6 standard */
  var dstEnd=Date.UTC(y,10,nthSunday(y,10,1),7,0); /* 2am CDT = 07:00Z */
  return (utcMs>=dstStart&&utcMs<dstEnd)?5:6;
 }
-function chicagoNow(){var ms=Date.now();var d=new Date(ms-chicagoOffsetH(ms)*3600000);
+var timeOffset=0; /* server time minus tablet time, set by syncTime() */
+function syncTime(){
+ try{var x=new XMLHttpRequest();x.open('HEAD',location.href.split('#')[0]+'?ts='+Date.now(),true);
+  x.onreadystatechange=function(){if(x.readyState===4){var h=x.getResponseHeader('Date');
+   if(h){var s=Date.parse(h);if(s)timeOffset=s-Date.now();render();}}};
+  x.send();}catch(e){}
+}
+function chicagoNow(){var ms=Date.now()+timeOffset;var d=new Date(ms-chicagoOffsetH(ms)*3600000);
  return {y:d.getUTCFullYear(),m:d.getUTCMonth(),d:d.getUTCDate(),h:d.getUTCHours(),min:d.getUTCMinutes(),dow:d.getUTCDay()};}
 function pad(n){return (n<10?'0':'')+n;}
 function key(y,m,d){return y+'-'+pad(m+1)+'-'+pad(d);}
@@ -198,10 +205,11 @@ function xhr(url,cb){
  try{x.send();}catch(e){cb(null);}
 }
 function loadCalendar(){
- var enc=encodeURIComponent(ICS_URL);
- var urls=[ICS_URL,
+ var bust=ICS_URL+'?t='+Math.floor(new Date().getTime()/60000);
+ var enc=encodeURIComponent(bust);
+ var urls=[bust,
   'https://api.allorigins.win/raw?url='+enc,
-  'https://api.codetabs.com/v1/proxy?quest='+ICS_URL,
+  'https://api.codetabs.com/v1/proxy?quest='+bust,
   'https://api.allorigins.win/get?url='+enc];
  var i=0;
  function tryNext(){
@@ -289,8 +297,9 @@ tick();
 
 /* ---- boot ---- */
 useFallback();stale=false;render(); /* seed shows instantly, no stale flag until fetch fails */
-loadCalendar();loadWeather();
+syncTime();loadCalendar();loadWeather();
+setInterval(syncTime,15*60*1000);
 setInterval(function(){var n=chicagoNow();if(viewY===null||idleTimer===null){}render();},20000);
-setInterval(loadCalendar,15*60*1000);
+setInterval(loadCalendar,5*60*1000);
 setInterval(loadWeather,30*60*1000);
 </script></body></html>
