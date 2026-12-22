@@ -87,6 +87,7 @@ html,body{height:100%;background:#0b1220;color:#fff;font-family:Arial,Helvetica,
  #theme{font-size:18px}#themescene svg{height:30px}
  #monthbar{margin-top:2px;padding:0 2px}#month{font-size:22px}.nav{height:34px;width:44px;font-size:24px}
 }
+@media (orientation:landscape){#themescene svg{width:100%;height:56px}}
 @media (orientation:portrait){#side,#main{display:contents}}
 </style></head><body>
 <canvas id="fx"></canvas><div id="dim"></div><div id="saver"><img id="saverimg"><div id="saverclock"></div></div><div id="dayview"></div><div id="orb"></div>
@@ -227,7 +228,7 @@ var THEMES=[
 ];
 
 function sceneSVG(m){
- var s='<svg width="170" height="72" preserveAspectRatio="xMidYMid meet" viewBox="0 0 150 64" xmlns="http://www.w3.org/2000/svg">';
+ var s='<svg width="170" height="72" preserveAspectRatio="xMidYMid slice" viewBox="0 0 150 64" xmlns="http://www.w3.org/2000/svg">';
  if(m===11){ /* snowman + snow */
   s+='<ellipse cx="75" cy="60" rx="70" ry="7" fill="#ffffff" opacity="0.9"/>';
   s+='<circle cx="75" cy="46" r="14" fill="#fff"/><circle cx="75" cy="28" r="10" fill="#fff"/>';
