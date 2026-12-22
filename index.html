@@ -34,6 +34,7 @@ html,body{height:100%;background:#0b1220;color:#fff;font-family:Arial,Helvetica,
 #dayview .row{font-size:30px;padding:10px 0;border-bottom:1px solid #d5deeb}
 #dayview .row .t{color:#c2255c;font-weight:bold}
 #dayview .hint{margin-top:16px;font-size:18px;color:#5b6f8f}
+#dayclose{position:absolute;right:14px;top:10px;width:64px;height:64px;line-height:64px;text-align:center;font-size:44px;font-weight:bold;color:#fff;background:#c2255c;border-radius:50%}
 #stale{text-align:center;color:#ffb020;font-size:13px;height:16px}
 #fx{position:fixed;left:0;top:0;width:100%;height:100%;pointer-events:none;z-index:5}
 #orb{position:fixed;top:6px;right:46%;font-size:54px;pointer-events:none;z-index:4;display:none;text-shadow:0 0 26px #ffd43b}
@@ -204,7 +205,7 @@ function showDay(k){
  if(!list.length)html+='<div class="row">Nothing on this day.</div>';
  for(var i=0;i<list.length;i++)html+='<div class="row">'+iconsFor(list[i].title)+' '+(list[i].time?'<span class="t">'+list[i].time+'</span> ':'')+esc(list[i].title)+'</div>';
  html+='<div class="hint">Tap anywhere to close.</div>';
- var dv=document.getElementById('dayview');dv.innerHTML=html;dv.style.display='block';
+ var dv=document.getElementById('dayview');dv.innerHTML='<div id="dayclose">\u00d7</div>'+html;dv.style.display='block';
  clearTimeout(dayTimer);dayTimer=setTimeout(hideDay,30000);
 }
 function hideDay(){document.getElementById('dayview').style.display='none';clearTimeout(dayTimer);}
@@ -212,7 +213,7 @@ document.getElementById('grid').onclick=function(e){
  var t=e.target;while(t&&t.className&&String(t.className).indexOf('cell')<0)t=t.parentNode;
  if(t&&t.getAttribute&&t.getAttribute('data-k'))showDay(t.getAttribute('data-k'));
 };
-document.getElementById('dayview').onclick=hideDay;
+var dvEl=document.getElementById('dayview');dvEl.onclick=hideDay;dvEl.ontouchend=function(e){e.preventDefault();hideDay();};
 function esc(s){return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;');}
 function nav(delta){viewM+=delta;if(viewM<0){viewM=11;viewY--;}if(viewM>11){viewM=0;viewY++;}
  render();clearTimeout(idleTimer);idleTimer=setTimeout(function(){var n=chicagoNow();viewY=n.y;viewM=n.m;render();},60000);}
