@@ -63,7 +63,7 @@ html,body{height:100%;background:#0b1220;color:#fff;font-family:Arial,Helvetica,
    <div><div id="clock">--:--</div><div id="date"></div></div>
    <div id="wx"><div id="wxtemp">--&deg;</div><div id="wxdesc">Lakefield, MN</div><div id="fc"></div></div>
   </div>
-  <div id="radio"><button id="playbtn">&#9654; Radio</button><span id="station">Tap play for music</span><button id="nextst">Next &#8250;</button></div>
+  <audio id="radioaudio" preload="none"></audio><div id="radio"><button id="playbtn">&#9654; Radio</button><span id="station">Tap play for music</span><button id="nextst">Next &#8250;</button></div>
 <div id="theme"></div><div id="monthbar"><button class="nav" id="prev">&#8249;</button><div id="month"></div><button class="nav" id="next">&#8250;</button></div>
  </div>
  <div id="main"><div id="gridwrap">
@@ -215,21 +215,28 @@ var STATIONS=[
  {n:'Illinois Street Lounge',u:'https://ice1.somafm.com/illstreet-128-mp3'},
  {n:'Drone Zone (ambient)',u:'https://ice1.somafm.com/dronezone-128-mp3'}
 ];
-var stIdx=0,radioAudio=null,radioOn=false;
+var stIdx=0,radioOn=false;
+function radioEl(){return document.getElementById('radioaudio');}
 function radioPlay(){
- if(!radioAudio)radioAudio=new Audio();
- radioAudio.src=STATIONS[stIdx].u;radioAudio.play();radioOn=true;
- document.getElementById('station').innerHTML='Playing: '+STATIONS[stIdx].n;
+ var a=radioEl();
+ document.getElementById('station').innerHTML='Buffering: '+STATIONS[stIdx].n+'...';
+ a.src=STATIONS[stIdx].u;a.load();
+ var pr=a.play();
+ if(pr&&pr.catch)pr.catch(function(e){document.getElementById('station').innerHTML='Could not play ('+(e&&e.name?e.name:'error')+'). Tap Next.';});
+ radioOn=true;
  document.getElementById('playbtn').innerHTML='&#10073;&#10073; Stop';
 }
 function radioStop(){
- if(radioAudio){radioAudio.pause();radioAudio.src='';}
+ var a=radioEl();a.pause();a.removeAttribute('src');a.load();
  radioOn=false;
  document.getElementById('station').innerHTML='Radio off';
  document.getElementById('playbtn').innerHTML='&#9654; Radio';
 }
 document.getElementById('playbtn').onclick=function(){if(radioOn)radioStop();else radioPlay();};
 document.getElementById('nextst').onclick=function(){stIdx=(stIdx+1)%STATIONS.length;radioPlay();};
+radioEl().onplaying=function(){document.getElementById('station').innerHTML='Playing: '+STATIONS[stIdx].n;};
+radioEl().onerror=function(){if(radioOn)document.getElementById('station').innerHTML='Station error. Tap Next to try another.';};
+radioEl().onstalled=function(){if(radioOn)document.getElementById('station').innerHTML='Buffering: '+STATIONS[stIdx].n+'...';};
 
 /* ---- render ---- */
 var MONTHS=['January','February','March','April','May','June','July','August','September','October','November','December'];
