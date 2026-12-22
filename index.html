@@ -29,6 +29,11 @@ html,body{height:100%;background:#0b1220;color:#fff;font-family:Arial,Helvetica,
 .ev{font-size:12.5px;line-height:1.15}
 .ev .t{color:#c2255c;font-weight:bold}
 .icons{position:absolute;left:0;right:0;bottom:1px;text-align:center;font-size:22px;line-height:1.05;letter-spacing:1px}
+#dayview{position:fixed;left:4%;right:4%;top:8%;bottom:8%;background:#f4f7fb;color:#16233a;border-radius:18px;z-index:20;padding:22px 26px;display:none;box-shadow:0 10px 60px rgba(0,0,0,.6);overflow:auto}
+#dayview h1{font-size:40px;margin-bottom:14px}
+#dayview .row{font-size:30px;padding:10px 0;border-bottom:1px solid #d5deeb}
+#dayview .row .t{color:#c2255c;font-weight:bold}
+#dayview .hint{margin-top:16px;font-size:18px;color:#5b6f8f}
 #stale{text-align:center;color:#ffb020;font-size:13px;height:16px}
 #fx{position:fixed;left:0;top:0;width:100%;height:100%;pointer-events:none;z-index:5}
 #orb{position:fixed;top:6px;right:46%;font-size:54px;pointer-events:none;z-index:4;display:none;text-shadow:0 0 26px #ffd43b}
@@ -45,7 +50,7 @@ html,body{height:100%;background:#0b1220;color:#fff;font-family:Arial,Helvetica,
 }
 @media (orientation:portrait){#side,#main{display:contents}}
 </style></head><body>
-<canvas id="fx"></canvas><div id="orb"></div>
+<canvas id="fx"></canvas><div id="dayview"></div><div id="orb"></div>
 <div id="app">
  <div id="side">
   <div id="top">
@@ -161,7 +166,7 @@ var ICONS=[[/garbage/i,'\uD83D\uDDD1\uFE0F'],[/recycling/i,'\u267B\uFE0F'],[/chu
  [/anniversary/i,'\uD83D\uDC8D'],[/christmas/i,'\uD83C\uDF84'],[/^off$/i,'\uD83C\uDFE0'],
  [/jessica work|work/i,'\uD83D\uDCBC'],[/labs/i,'\uD83E\uDDEA'],[/pizza/i,'\uD83C\uDF55'],
  [/best buy/i,'\uD83D\uDED2'],[/steak/i,'\uD83E\uDD69'],[/give blood|blood/i,'\uD83E\uDE78'],
- [/new year/i,'\uD83C\uDF89'],[/mary/i,'\uD83D\uDC69']];
+ [/new year/i,'\uD83C\uDF89'],[/mary/i,'\uD83D\uDC69'],[/dentist|doctor|appointment/i,'\uD83E\uDDB7']];
 function iconsFor(title){var s='';for(var i=0;i<ICONS.length;i++)if(ICONS[i][0].test(title))s+=ICONS[i][1];return s;}
 
 /* ---- render ---- */
@@ -176,7 +181,7 @@ function render(){
  document.getElementById('month').innerHTML=MONTHS[viewM]+' '+viewY;
  var first=Date.UTC(viewY,viewM,1),startDow=new Date(first).getUTCDay();
  var gridStart=first-startDow*86400000;
- var byDay=expand(events,gridStart,gridStart+42*86400000);
+ var byDay=expand(events,gridStart,gridStart+42*86400000);lastByDay=byDay;
  var html='',todayK=key(now.y,now.m,now.d);
  for(var i=0;i<42;i++){
   var dt=new Date(gridStart+i*86400000);
@@ -186,11 +191,28 @@ function render(){
    evHtml+='<div class="ev">'+(list[j].time?'<span class="t">'+list[j].time+'</span> ':'')+esc(list[j].title)+'</div>';
    ic+=iconsFor(list[j].title);
   }
-  html+='<div class="cell'+(m!==viewM?' out':'')+(k===todayK?' today':'')+'"><div class="dnum">'+d+'</div>'+evHtml+(ic?'<div class="icons">'+ic+'</div>':'')+'</div>';
+  html+='<div data-k="'+k+'" class="cell'+(m!==viewM?' out':'')+(k===todayK?' today':'')+'"><div class="dnum">'+d+'</div>'+evHtml+(ic?'<div class="icons">'+ic+'</div>':'')+'</div>';
  }
  document.getElementById('grid').innerHTML=html;
  document.getElementById('stale').innerHTML=stale?'Showing the last saved copy of the calendar.':'';
 }
+var lastByDay={},dayTimer=null;
+function showDay(k){
+ var p=k.split('-'),y=+p[0],m=+p[1]-1,d=+p[2];
+ var dow=new Date(Date.UTC(y,m,d)).getUTCDay();
+ var list=lastByDay[k]||[],html='<h1>'+DAYS[dow]+', '+MONTHS[m]+' '+d+'</h1>';
+ if(!list.length)html+='<div class="row">Nothing on this day.</div>';
+ for(var i=0;i<list.length;i++)html+='<div class="row">'+iconsFor(list[i].title)+' '+(list[i].time?'<span class="t">'+list[i].time+'</span> ':'')+esc(list[i].title)+'</div>';
+ html+='<div class="hint">Tap anywhere to close.</div>';
+ var dv=document.getElementById('dayview');dv.innerHTML=html;dv.style.display='block';
+ clearTimeout(dayTimer);dayTimer=setTimeout(hideDay,30000);
+}
+function hideDay(){document.getElementById('dayview').style.display='none';clearTimeout(dayTimer);}
+document.getElementById('grid').onclick=function(e){
+ var t=e.target;while(t&&t.className&&String(t.className).indexOf('cell')<0)t=t.parentNode;
+ if(t&&t.getAttribute&&t.getAttribute('data-k'))showDay(t.getAttribute('data-k'));
+};
+document.getElementById('dayview').onclick=hideDay;
 function esc(s){return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;');}
 function nav(delta){viewM+=delta;if(viewM<0){viewM=11;viewY--;}if(viewM>11){viewM=0;viewY++;}
  render();clearTimeout(idleTimer);idleTimer=setTimeout(function(){var n=chicagoNow();viewY=n.y;viewM=n.m;render();},60000);}
